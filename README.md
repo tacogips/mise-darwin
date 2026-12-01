@@ -153,6 +153,12 @@ installs `google-calendar-gateway`, which provides separate reader and writer
 commands; the retired `calendar-gateway` package is no longer declared. The
 desktop Brewfile includes all five Gmail roles, Docs/Sheets/Drive, Analytics,
 Marketing, Document OCR, and Service gateways.
+
+The desktop Brewfile installs Gemini for Mac through the `google-gemini` cask.
+Gemini requires Apple Silicon and macOS 15 or later. Open Gemini from
+Applications and sign in with your Google Account to finish setup. See the
+[Gemini for Mac setup guide](https://support.google.com/gemini/answer/17011627).
+
 The desktop Brewfile installs the standalone Tailscale.app through the
 `tailscale-app` cask. It provides a menu-bar icon and the `tailscale` CLI for
 outbound SSH connections; this Mac does not host Tailscale SSH.
@@ -275,9 +281,12 @@ Fish aliases for mise itself and the upgrade tasks are kept separately in
 are loaded lazily from `dotfiles/.config/fish/completions/mise.fish`, so
 subcommands and configured tasks are suggested for commands such as
 `mise run` without adding work to shell startup.
-The `co` Fish function starts Codex with GPT-6.1 Sol and medium reasoning.
-The `pic` Fish function starts Pi with `--provider openai --model gpt-6.1-sol`
-and forwards additional arguments. Pi 0.99.2 lists this model under `openai`.
+The `co` Fish function starts Codex with GPT-6.2 Sol and medium reasoning.
+The `pic` Fish function starts Pi with `--provider openai --model gpt-6.2-sol`
+and forwards additional arguments.
+The desktop Brewfile installs Antigravity CLI (`agy`). In Fish, `ag` starts it
+with Gemini 4 Neon (Medium), auto-approves tool requests, and forwards additional
+arguments.
 Reload existing Fish shells with `source ~/.config/fish/conf.d/shared-aliases.fish`.
 
 Fish automatically routes a Herdr terminal after changing directories anywhere.
@@ -406,10 +415,10 @@ Herdr, LazyGit, Yazi, bat/Delta, fzf, and eza. The Karabiner config
 includes the migrated ANSI/Kana symbol mappings. Desktop bootstrap applies the
 Git-managed Sora sea image to every macOS desktop.
 
-Ghostty forwards Cmd+W to Herdr using the Kitty keyboard protocol
-(`csi:119;9u`). Herdr maps it to `close_tab` and asks for confirmation before
-closing the active tab. Reload Ghostty's configuration with Cmd+Shift+, after
-changing this binding.
+Ghostty ignores Cmd+T to prevent accidental tab creation. It forwards Cmd+W
+to Herdr using the Kitty keyboard protocol (`csi:119;9u`). Herdr maps it to
+`close_tab` and asks for confirmation before closing the active tab. Reload
+Ghostty's configuration with Cmd+Shift+, after changing these bindings.
 
 ## AI agent user scope and Riela
 
@@ -425,6 +434,20 @@ only this setting, run:
 
 ```sh
 mise -E macos-arm64 -E desktop dot apply '~/.codex/config.toml/model'
+```
+
+Bootstrap merges `dotfiles/.cargo/config.toml` into `~/.cargo/config.toml`,
+preserving unrelated Cargo settings. It sets `build.build-dir` to
+`builds/rust-targets/{workspace-path-hash}`, which Cargo resolves from the
+parent of `~/.cargo`, so every Rust workspace and each Git worktree writes its
+intermediate artifacts to its own `~/builds/rust-targets/<hash>/` directory.
+Final binaries are still uplifted to the project's `./target`. `cargo clean`
+in a workspace also removes its build directory. To move build artifacts to an
+external disk, replace `~/builds` with a symlink while no build is running. To
+apply only this setting, run:
+
+```sh
+mise -E macos-arm64 -E desktop dot apply '~/.cargo/config.toml/build-dir'
 ```
 
 Bootstrap installs the `runway-api` CLI in `~/.local/bin`, a user-scope `uv`

@@ -17,12 +17,16 @@ alias cleanup="find . -type f -name '*.DS_Store' -ls -delete"
 
 # Codex 0.147.0 distinguishes Ctrl-I from Tab with keyboard enhancement enabled,
 # but completion handles only Tab. Re-test Ctrl-I after future Codex updates.
-function co --description 'Codex GPT-6.1 Sol with medium reasoning'
-    command codex --dangerously-bypass-approvals-and-sandbox --model gpt-6.1-sol -c 'model_reasoning_effort="medium"' $argv
+function co --description 'Codex GPT-6.2 Sol with medium reasoning'
+    command codex --dangerously-bypass-approvals-and-sandbox --model gpt-6.2-sol -c 'model_reasoning_effort="medium"' $argv
 end
 
-function pic --description 'Pi with OpenAI GPT-6.1 Sol'
-    command pi --provider openai --model gpt-6.1-sol $argv
+function pic --description 'Pi with OpenAI GPT-6.2 Sol'
+    command pi --provider openai --model gpt-6.2-sol $argv
+end
+
+function ag --description 'Antigravity CLI with Gemini 4 Neon'
+    command agy --dangerously-skip-permissions --model gemini-4-neon-medium $argv
 end
 
 function cot --description 'Codex Sol with medium reasoning'
