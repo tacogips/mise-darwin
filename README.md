@@ -287,6 +287,15 @@ and forwards additional arguments.
 The desktop Brewfile installs Antigravity CLI (`agy`). In Fish, `ag` starts it
 with Gemini 4 Neon (Medium), auto-approves tool requests, and forwards additional
 arguments.
+The desktop Brewfile also installs Kiro CLI, with the Fish alias `kiro` for
+`kiro-cli`. Sign in with `kiro-cli login`, then run `kr` to start Amazon Ergo
+1.0 in yolo mode. The function reads the model ID from your Kiro account's model
+list, trusts all tools for the session, and forwards additional chat arguments.
+The managed `~/.kiro/settings/permissions.yaml` uses a `rules` entry with
+`capability: all` and `effect: allow`. The `chat.disableTrustAllConfirmation`
+setting skips startup confirmation. Explicit deny rules and Kiro's built-in
+security invariants still apply. Amazon Ergo is available to eligible accounts during the
+[Kiro preview](https://kiro.dev/changelog/models/amazon-ergo-preview/).
 Reload existing Fish shells with `source ~/.config/fish/conf.d/shared-aliases.fish`.
 
 Fish automatically routes a Herdr terminal after changing directories anywhere.

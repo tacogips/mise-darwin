@@ -9,6 +9,7 @@ alias htop='btm'
 alias cc='cargo check'
 alias cb='cargo check'
 alias kin='kinko unlock'
+alias kiro='kiro-cli'
 alias pyac='source ./venv/bin/activate.fish'
 alias tm='herdr'
 alias vim='nvim'
@@ -27,6 +28,32 @@ end
 
 function ag --description 'Antigravity CLI with Gemini 4 Neon'
     command agy --dangerously-skip-permissions --model gemini-4-neon-medium $argv
+end
+
+function kr --description 'Kiro CLI with Amazon Ergo 1.0 (yolo mode)'
+    set -l catalog "$(command kiro-cli chat --list-models --format json)"
+    or return 1
+
+    set -l models (printf '%s\n' "$catalog" | command jq -r '
+        [.models[]
+         | select([.model_name, .display_name, .model_id]
+                  | map(strings | ascii_downcase)
+                  | any(test("^(amazon[ .-])?ergo([ -]1[.-]0)?$")))
+         | .model_id | strings]
+        | unique[]
+    ')
+    or return 1
+
+    switch (count $models)
+        case 0
+            echo 'kr: Your signed-in Kiro account does not list Amazon Ergo 1.0. Run kiro-cli chat --list-models to see available models.' >&2
+            return 1
+        case 1
+            command kiro-cli chat --trust-all-tools --model "$models[1]" $argv
+        case '*'
+            printf 'kr: Multiple Amazon Ergo 1.0 model IDs match: %s\n' (string join ', ' $models) >&2
+            return 1
+    end
 end
 
 function cot --description 'Codex Sol with medium reasoning'

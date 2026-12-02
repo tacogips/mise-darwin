@@ -1,0 +1,5 @@
+# Kiro's allow-all policy is the persistent equivalent of --trust-all-tools.
+# Explicit deny rules and Kiro's built-in security invariants still apply.
+rules:
+  - capability: all
+    effect: allow

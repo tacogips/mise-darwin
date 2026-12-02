@@ -83,6 +83,8 @@ run = "killall Dock Finder 2>/dev/null || true"
 [dotfiles]
 "~/.local/bin/runway-api" = { mode = "symlink", source = "scripts/mise_darwin/runway_api.py" }
 "~/.codex/config.toml/model" = { merge = true }
+"~/.kiro/settings/cli.json/chat.disableTrustAllConfirmation" = { merge = true }
+"~/.kiro/settings/permissions.yaml" = { mode = "symlink" }
 "~/.cargo/config.toml/build-dir" = { merge = true }
 "~/.config/mise/config.toml/runway-tools" = { merge = true, source = "dotfiles/.config/mise/runway-tools.toml" }
 "~/.pi/agent/keybindings.json" = { mode = "symlink" }
