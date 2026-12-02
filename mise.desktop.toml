@@ -15,6 +15,10 @@
 "mas:302584613" = "latest"  # Amazon Kindle
 "mas:497799835" = "latest"  # Xcode
 
+[tasks."ios-simulator:setup"]
+description = "Link the CoreSimulator device set to ~/.builds/ios-simulator"
+run = "python -m scripts.mise_darwin ios-simulator-setup"
+
 [tasks."tailscale:setup"]
 description = "Converge the Tailscale menu-bar app, login startup, and outbound-only policy"
 run = "python -m scripts.mise_darwin tailscale-setup"

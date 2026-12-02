@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import agents, tailscale, wallpaper
+from . import agents, simulator_storage, tailscale, wallpaper
 from .command import run
 
 
@@ -243,8 +243,16 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
 
     developer_dir = Path("/Applications/Xcode.app/Contents/Developer")
     if developer_dir.is_dir():
+        source, destination = simulator_storage.locations(home)
         checks.extend(
             [
+                (
+                    "Simulator device storage",
+                    lambda: CheckResult(
+                        simulator_storage.is_linked(source, destination),
+                        "check ~/.builds or run mise run ios-simulator:setup -- --migrate",
+                    ),
+                ),
                 (
                     "Xcode selection",
                     value_check(

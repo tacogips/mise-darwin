@@ -27,6 +27,50 @@ The desktop container runtimes are Apple `container` and Docker through Colima.
 Podman, podman-compose, and the Podman macOS helper are not provisioned. Existing
 Podman VM data is retained when migrating from older configurations.
 
+## iOS Simulator storage
+
+Desktop bootstrap links `~/Library/Developer/CoreSimulator/Devices` to
+`~/.builds/ios-simulator/Devices` on a fresh setup. This directory holds the
+per-user simulator devices and their installed apps and app data. Xcode manages
+installed simulator runtimes separately, including their system mount points
+under `/Library/Developer/CoreSimulator/Volumes`.
+
+To migrate an existing device set, shut down all simulators and quit Simulator
+and Xcode, then run:
+
+```sh
+mise run ios-simulator:setup -- --migrate --dry-run
+mise run ios-simulator:setup -- --migrate
+xcrun simctl list devices
+```
+
+The task renames the directory on the same volume and links the original path.
+If both directories exist, keep both and resolve the conflict before rerunning.
+
+To move `~/.builds` to an external SSD, first migrate the device set as above.
+Quit Xcode and Simulator, shut down all simulator devices, and stop any builds
+or container runtimes using `~/.builds`. Use an APFS volume with ownership
+enabled. Pick a new, unused destination on that volume and an unused backup
+path in your home directory. For example, with a volume named `DevSSD`:
+
+```sh
+ssd_builds=/Volumes/DevSSD/builds
+backup="$HOME/.builds.before-ssd"
+test -d "$HOME/.builds" && test ! -L "$HOME/.builds" &&
+  test -d /Volumes/DevSSD && test ! -e "$ssd_builds" && test ! -L "$ssd_builds" &&
+  test ! -e "$backup" && test ! -L "$backup" &&
+  ditto "$HOME/.builds" "$ssd_builds" &&
+  mv "$HOME/.builds" "$backup" &&
+  ln -s "$ssd_builds" "$HOME/.builds"
+```
+
+Run `mise run ios-simulator:setup -- --dry-run`, then boot a device in Simulator
+and check its app data. Keep the local backup until you have verified each tool
+that uses `~/.builds`. If Simulator cannot use the SSD, quit it and restore the
+backup by removing only the `~/.builds` symlink and renaming the backup back to
+`~/.builds`. Keep the SSD mounted whenever Simulator or another tool needs this
+storage.
+
 ## Repository layout
 
 ```text

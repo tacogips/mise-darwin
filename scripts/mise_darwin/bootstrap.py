@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 from typing import cast
 
-from . import REPO_ROOT, agents, tailscale, wallpaper
+from . import REPO_ROOT, agents, simulator_storage, tailscale, wallpaper
 from .command import atomic_write, command_exists, run
 
 DOCKER_PLUGIN_DIRS = (
@@ -283,6 +283,7 @@ def apply(profile: str) -> None:
     _retire_legacy_assets(home)
     converge_docker_config(home)
     if profile == "desktop":
+        simulator_storage.setup(home)
         wallpaper.apply()
         converge_aerospace_sync(home)
     _configure_optional_tools()

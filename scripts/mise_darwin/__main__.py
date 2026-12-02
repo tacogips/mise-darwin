@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 from . import (
     bootstrap,
     brew_cleanup,
     nix_uninstall,
+    simulator_storage,
     tailscale,
     temporary_packages,
     upgrade_taco,
@@ -20,6 +22,7 @@ class Arguments(argparse.Namespace):
     command: str = ""
     confirm: bool = False
     dry_run: bool = False
+    migrate: bool = False
 
 
 def _profile() -> str:
@@ -51,6 +54,11 @@ def parser() -> argparse.ArgumentParser:
     subcommands = command_parser.add_subparsers(dest="command", required=True)
     subcommands.add_parser("bootstrap", help="run idempotent post-tool configuration")
     subcommands.add_parser("verify", help="verify the development desktop")
+    simulator_setup = subcommands.add_parser(
+        "ios-simulator-setup", help="link the CoreSimulator device set to ~/.builds/ios-simulator"
+    )
+    simulator_setup.add_argument("--migrate", action="store_true")
+    simulator_setup.add_argument("--dry-run", action="store_true")
     tailscale_setup = subcommands.add_parser(
         "tailscale-setup", help="configure the outbound-only Tailscale desktop app"
     )
@@ -104,6 +112,11 @@ def main() -> int:
         return 0
     if arguments.command == "verify":
         return 0 if verify.verify(profile) else 1
+    if arguments.command == "ios-simulator-setup":
+        complete = simulator_storage.setup(
+            Path.home(), migrate=arguments.migrate, dry_run=arguments.dry_run
+        )
+        return 0 if complete else 1
     if arguments.command == "tailscale-setup":
         tailscale.apply(dry_run=arguments.dry_run)
         return 0
