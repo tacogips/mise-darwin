@@ -27,29 +27,78 @@ The desktop container runtimes are Apple `container` and Docker through Colima.
 Podman, podman-compose, and the Podman macOS helper are not provisioned. Existing
 Podman VM data is retained when migrating from older configurations.
 
-## iOS Simulator storage
+## Container storage
 
-Desktop bootstrap links `~/Library/Developer/CoreSimulator/Devices` to
-`~/.builds/ios-simulator/Devices` on a fresh setup. This directory holds the
-per-user simulator devices and their installed apps and app data. Xcode manages
-installed simulator runtimes separately, including their system mount points
-under `/Library/Developer/CoreSimulator/Volumes`.
+Desktop bootstrap keeps Colima's VM disks, images, and volumes under
+`~/.builds/containers/docker`. Docker CLI settings stay in `~/.docker`.
+This layout assumes the default Colima settings for `COLIMA_HOME` and
+`LIMA_HOME`.
 
-To migrate an existing device set, shut down all simulators and quit Simulator
-and Xcode, then run:
+Preview the link with `mise run containers:setup -- --dry-run`. If a Colima
+store already exists, stop all its profiles, back it up, then move
+`~/.colima` (or `~/.config/colima` if `~/.colima` is absent) to the unused
+`~/.builds/containers/docker` destination. Link the old path to the new
+directory to preserve Docker contexts and their socket paths. If both
+Colima directories exist, keep the other store intact and inspect its
+profiles separately.
+
+Apple `container` uses the local directory
+`~/Library/Application Support/com.apple.container`. If a previous setup
+linked it through `~/.builds`, stop its services and restore the active data
+to that standard path before starting the service again. External volumes
+can fail during apiserver startup. [Apple container issue #621](https://github.com/apple/container/issues/621)
+
+## Relocatable desktop tool storage
+
+Desktop bootstrap moves these user-owned stores when they are idle. The
+`builds:setup` task can preview or retry an individual move. It keeps the
+original paths as symlinks so shells, shims, editors, and tools that record
+absolute paths can continue using them.
+
+| Store | Original path | Destination under `~/.builds/` |
+| --- | --- | --- |
+| `mise` | `~/.local/share/mise/installs` | `mise/installs` |
+| `rustup` | `~/.rustup/toolchains` | `rustup/toolchains` |
+| `xcode` | `~/Library/Developer/Xcode/iOS DeviceSupport` | `xcode/iOS DeviceSupport` |
 
 ```sh
-mise run ios-simulator:setup -- --migrate --dry-run
-mise run ios-simulator:setup -- --migrate
-xcrun simctl list devices
+mise -E macos-arm64 -E desktop run --skip-tools builds:setup -- mise --dry-run
+mise -E macos-arm64 -E desktop run --skip-tools builds:setup -- mise --migrate
 ```
 
-The task renames the directory on the same volume and links the original path.
-If both directories exist, keep both and resolve the conflict before rerunning.
+Substitute the store name as needed. A run without flags previews the same plan
+as `--dry-run`. Keep `--skip-tools` on the mise command so it uses the Python
+already installed and skips auto-installing other project tools. Apply the
+migrations individually while `~/.builds` is on the
+same volume as the original directories. The task preserves both directories
+if they already exist. Before applying, exit tools using the relevant store,
+quit Xcode and stop any active device debugging for `xcode`. Run the task before copying
+`~/.builds` to the SSD if the current data is still on the internal volume.
 
-To move `~/.builds` to an external SSD, first migrate the device set as above.
-Quit Xcode and Simulator, shut down all simulator devices, and stop any builds
-or container runtimes using `~/.builds`. Use an APFS volume with ownership
+For custom installs, mise reads `MISE_INSTALLS_DIR` from the environment that
+starts it, and Rustup reads `RUSTUP_HOME`. The task handles the default
+locations. [mise directories](https://mise.jdx.dev/directories.html) ·
+[Rustup environment variables](https://rust-lang.github.io/rustup/environment-variables.html)
+
+The Xcode link applies only to per-user debugging symbols and device support.
+Check a physical device with the SSD mounted before relying on the relocation.
+
+## iOS Simulator storage
+
+CoreSimulator uses its standard local device directory at
+`~/Library/Developer/CoreSimulator/Devices`. It holds installed apps and their
+data. Xcode separately manages simulator runtimes, including their mounts
+under `/Library/Developer/CoreSimulator/Volumes`.
+
+If a previous setup linked this directory through `~/.builds`, stop any
+booted devices and quit Simulator and Xcode. Restore the live device data
+to the standard path and check `xcrun simctl list devices`.
+
+## Moving `~/.builds` to an external SSD
+
+Prepare the relocatable stores described above. Quit tools using mise or
+Rustup, quit Xcode if it uses the relocated device support directory, and
+stop builds and Colima using `~/.builds`. Use an APFS volume with ownership
 enabled. Pick a new, unused destination on that volume and an unused backup
 path in your home directory. For example, with a volume named `DevSSD`:
 
@@ -59,17 +108,20 @@ backup="$HOME/.builds.before-ssd"
 test -d "$HOME/.builds" && test ! -L "$HOME/.builds" &&
   test -d /Volumes/DevSSD && test ! -e "$ssd_builds" && test ! -L "$ssd_builds" &&
   test ! -e "$backup" && test ! -L "$backup" &&
-  ditto "$HOME/.builds" "$ssd_builds" &&
+  /bin/cp -a "$HOME/.builds" "$ssd_builds" &&
   mv "$HOME/.builds" "$backup" &&
   ln -s "$ssd_builds" "$HOME/.builds"
 ```
 
-Run `mise run ios-simulator:setup -- --dry-run`, then boot a device in Simulator
-and check its app data. Keep the local backup until you have verified each tool
-that uses `~/.builds`. If Simulator cannot use the SSD, quit it and restore the
-backup by removing only the `~/.builds` symlink and renaming the backup back to
-`~/.builds`. Keep the SSD mounted whenever Simulator or another tool needs this
-storage.
+The macOS copy command preserves sparse image holes. Check hard links if
+your stores rely on shared inodes.
+
+Verify the stores you moved by running a mise-managed tool, using
+`rustup toolchain list` and `rustc --version`, and testing Xcode and Colima as described above. Keep the local backup
+until these checks pass. To restore it, stop tools
+using the SSD, preserve any new data written there, remove the `~/.builds`
+symlink, and rename the backup to `~/.builds`. Mount the SSD before using the
+moved stores.
 
 ## Repository layout
 
@@ -95,6 +147,10 @@ Macs only.
 The Google Cloud CLI (`gcloud`) is managed by mise in `mise.toml`. Run
 `mise install gcloud` to install it, then `mise exec -- gcloud version` to verify
 the installation. Authenticate with `gcloud auth login` when needed.
+
+OpenCode is managed by mise in `mise.toml` through `aqua:anomalyco/opencode`.
+Run `mise install aqua:anomalyco/opencode` to install it, then
+`mise exec -- opencode --version` to verify the installation.
 
 The `pi` coding agent harness is managed by mise in `mise.toml` through the
 registry's checksum-verified `aqua:earendil-works/pi` backend. Run
@@ -175,8 +231,9 @@ mise run upgrade-brew-desktop
 mise run upgrade-tacogips
 ```
 
-`upgrade-tools` skips mise's global tracked-config pruning so that source
-templates containing unrendered tool-version variables cannot block upgrades.
+`upgrade-tools` uses mise's normal pruning of unused tool versions.
+Desktop bootstrap and `upgrade-taco` finish with `brew cleanup` to remove
+outdated Homebrew downloads and old versions.
 
 `upgrade-tacogips` updates only installed formulae and casks from
 `tacogips/tap` without a confirmation prompt.
@@ -197,6 +254,10 @@ installs `google-calendar-gateway`, which provides separate reader and writer
 commands; the retired `calendar-gateway` package is no longer declared. The
 desktop Brewfile includes all five Gmail roles, Docs/Sheets/Drive, Analytics,
 Marketing, Document OCR, and Service gateways.
+
+The desktop mise profile installs the Cyberduck app and its `duck` CLI for SFTP
+transfers. To install just these packages, run
+`mise -E macos-arm64 -E desktop bootstrap packages apply --yes brew-cask:cyberduck brew:duck`.
 
 The desktop Brewfile installs Gemini for Mac through the `google-gemini` cask.
 Gemini requires Apple Silicon and macOS 15 or later. Open Gemini from
@@ -330,7 +391,18 @@ The `pic` Fish function starts Pi with `--provider openai --model gpt-6.2-sol`
 and forwards additional arguments.
 The desktop Brewfile installs Antigravity CLI (`agy`). In Fish, `ag` starts it
 with Gemini 4 Neon (Medium), auto-approves tool requests, and forwards additional
-arguments.
+arguments. Antigravity CLI keybindings are managed through
+`dotfiles/.gemini/antigravity-cli/keybindings.json`, linked by mise to
+`~/.gemini/antigravity-cli/keybindings.json`. `Ctrl-P` and `Ctrl-N` are added to
+`navigation.up` and `navigation.down`, so they move through prompt history and
+list selections alongside the arrow keys. The file holds the full binding set
+because the CLI rewrites it with every action on load; run `/keybindings` in
+`agy` to list the effective bindings.
+
+The desktop Brewfile installs Grok Build (`grok`) and Meta Muse Code (`muse`)
+through Homebrew. Run either command in a project directory and follow the
+first-run sign-in prompts.
+
 The desktop Brewfile also installs Kiro CLI, with the Fish alias `kiro` for
 `kiro-cli`. Sign in with `kiro-cli login`, then run `kr` to start Amazon Ergo
 1.0 in yolo mode. The function reads the model ID from your Kiro account's model
@@ -473,6 +545,30 @@ to Herdr using the Kitty keyboard protocol (`csi:119;9u`). Herdr maps it to
 `close_tab` and asks for confirmation before closing the active tab. Reload
 Ghostty's configuration with Cmd+Shift+, after changing these bindings.
 
+## Lean 4 development
+
+Bootstrap installs Homebrew's `elan-init` formula, which provides `elan` and
+the `lean` and `lake` shims. Elan downloads the version specified by each
+project's `lean-toolchain` on first use. Lake handles builds and project
+dependencies. [Lean toolchain documentation](https://lean-lang.org/doc/reference/latest/Build-Tools-and-Distribution/Managing-Toolchains-with-Elan/)
+
+To start a proof library, use the stable toolchain to create the project:
+
+```sh
+lake +leanprover/lean4:stable new ProofDemo lib
+cd ProofDemo
+lake build
+nvim ProofDemo/Basic.lean
+```
+
+In Neovim, `lean.nvim` shows the current proof goals and diagnostics in the
+Infoview. Use `:LeanInfoviewToggle` to show or hide it. Run `lake build`
+from the project root to check the whole project. [lean.nvim documentation](https://github.com/Julian/lean.nvim)
+
+For a project that uses Mathlib, choose the `math` template in place of
+`lib` and run `lake exe cache get` in the project before building.
+[Lake's Mathlib setup](https://github.com/leanprover/lean4/tree/master/src/lake#adding-dependencies)
+
 ## AI agent user scope and Riela
 
 The Fish command `clo` starts Claude Opus with medium effort; `cl` starts
@@ -491,12 +587,12 @@ mise -E macos-arm64 -E desktop dot apply '~/.codex/config.toml/model'
 
 Bootstrap merges `dotfiles/.cargo/config.toml` into `~/.cargo/config.toml`,
 preserving unrelated Cargo settings. It sets `build.build-dir` to
-`builds/rust-targets/{workspace-path-hash}`, which Cargo resolves from the
+`.builds/rust-targets/{workspace-path-hash}`, which Cargo resolves from the
 parent of `~/.cargo`, so every Rust workspace and each Git worktree writes its
-intermediate artifacts to its own `~/builds/rust-targets/<hash>/` directory.
+intermediate artifacts to its own `~/.builds/rust-targets/<hash>/` directory.
 Final binaries are still uplifted to the project's `./target`. `cargo clean`
 in a workspace also removes its build directory. To move build artifacts to an
-external disk, replace `~/builds` with a symlink while no build is running. To
+external disk, replace `~/.builds` with a symlink while no build is running. To
 apply only this setting, run:
 
 ```sh
@@ -536,6 +632,9 @@ Cursor skill.
 The `disk-cleanup` skill covers Rust targets, SwiftPM/Xcode compilation outputs,
 package caches, and container build storage. It preserves source, active builds,
 release archives, and persistent volumes, and verifies reclaimed host space.
+
+The Codex `verification-scratch-cleanup` skill manages disposable build and
+test directories from creation through cleanup at the end of a verification run.
 
 The `cursor-agent` CLI is owned by the `cursor-cli` Homebrew cask in
 `Brewfile.desktop`, so `mise run upgrade-brew-desktop` updates it. Cursor's own
@@ -650,8 +749,9 @@ a migration reference until this repository passes verification.
 
 - mise bootstrap converges sequentially and does not provide nix-darwin atomic
   switches or generation rollback.
-- mise manages formulae directly. Homebrew Bundle handles casks and third-party
-  taps without API metadata, avoiding conflicts with existing cask receipts.
+- mise manages formulae and the Cyberduck cask directly. Homebrew Bundle handles
+  the remaining casks and third-party taps without API metadata, avoiding
+  conflicts with existing cask receipts.
 - Mac App Store installation may require an Apple Account. Xcode may require a
   first launch and license acceptance.
 - Add a dedicated, reviewable task and plist when a system LaunchDaemon becomes

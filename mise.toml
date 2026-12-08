@@ -36,6 +36,7 @@ zig = "latest"
 gitleaks = "latest"
 gcloud = "latest"
 pre-commit = "latest"
+"aqua:anomalyco/opencode" = "latest"
 pi = "latest"
 uv = "latest"
 
@@ -71,8 +72,8 @@ description = "Resolve and run a temporary mise or Homebrew Cask package"
 run = "python -m scripts.mise_darwin shell"
 
 [tasks.upgrade-tools]
-description = "Update tools managed by mise without pruning globally tracked versions"
-run = "mise upgrade --local --yes --no-prune"
+description = "Update tools managed by mise and prune unused versions"
+run = "mise upgrade --local --yes"
 
 [tasks.upgrade-packages]
 description = "Update Desktop Homebrew formulae and Mac App Store packages"
@@ -105,6 +106,7 @@ run = [
   { task = "upgrade-brew-common" },
   { task = "upgrade-brew-desktop" },
   { task = "upgrade-tacogips" },
+  "brew cleanup",
 ]
 
 [tasks."nvim:update"]

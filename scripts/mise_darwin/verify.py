@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import agents, simulator_storage, tailscale, wallpaper
+from . import agents, container_storage, tailscale, wallpaper
 from .command import run
 
 
@@ -115,6 +115,25 @@ def tailscale_policies_check(home: Path) -> CheckResult:
     return CheckResult(True)
 
 
+def container_storage_check(storage: container_storage.Storage) -> Check:
+    def check() -> CheckResult:
+        problem = storage.problem()
+        if problem is not None:
+            return CheckResult(False, problem)
+        return CheckResult(storage.linked(), f"run mise run containers:setup for {storage.source}")
+
+    return check
+
+
+def native_storage_check(path: Path) -> Check:
+    def check() -> CheckResult:
+        if not path.is_symlink() and (not path.exists() or path.is_dir()):
+            return CheckResult(True)
+        return CheckResult(False, f"restore {path} to its local directory; see README.md")
+
+    return check
+
+
 def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
     agent_paths = agents.AgentPaths(home)
     checks: list[tuple[str, Check]] = [
@@ -122,6 +141,7 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
         ("mise doctor", command_check("mise", "doctor")),
         ("fish", executable_check("fish")),
         ("neovim", executable_check("nvim")),
+        ("Lean toolchain manager", command_check("elan", "--version")),
         ("git", executable_check("git")),
         ("ripgrep", executable_check("rg")),
         ("jq", executable_check("jq")),
@@ -240,18 +260,22 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
                     path_check(home / ".riela/packages" / package_id / "riela-package.json", kind="file"),
                 )
             )
+        docker = container_storage.location(home)
+        checks.extend([
+            (f"container storage: {docker.runtime}", container_storage_check(docker)),
+            (
+                "Apple container storage",
+                native_storage_check(home / "Library/Application Support/com.apple.container"),
+            ),
+        ])
 
     developer_dir = Path("/Applications/Xcode.app/Contents/Developer")
     if developer_dir.is_dir():
-        source, destination = simulator_storage.locations(home)
         checks.extend(
             [
                 (
                     "Simulator device storage",
-                    lambda: CheckResult(
-                        simulator_storage.is_linked(source, destination),
-                        "check ~/.builds or run mise run ios-simulator:setup -- --migrate",
-                    ),
+                    native_storage_check(home / "Library/Developer/CoreSimulator/Devices"),
                 ),
                 (
                     "Xcode selection",

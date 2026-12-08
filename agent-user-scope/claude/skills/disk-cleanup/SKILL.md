@@ -10,10 +10,11 @@ space authorizes routine cleanup of identified, regenerable caches; carry it
 through without asking again for each directory. Inspect data-bearing storage
 and preserve it unless the user has authorized its deletion.
 
-For this desktop's known storage hotspots, previous cleanup results, and Riela
-history details, read [references/observed-storage.md](references/observed-storage.md).
-Treat the measurements as historical evidence, not current sizes or permanent
-authorization to delete data.
+For the desktop's recurring hotspots and past cleanup results, read
+[observed storage](references/observed-storage.md). Start with its targeted
+inventory for Riela, worktree backups, mise, Rustup, Xcode, shared audio libraries,
+and Apple container images. Re-measure on the current host and use the current
+request to determine what may be removed.
 
 ## Find the actual consumers
 
@@ -57,6 +58,16 @@ of duplicate build outputs.
 
 ## Other development and container storage
 
+- Inspect project `.mise/cache` by child directory so compiler results,
+  Cargo downloads, and hook environments are sized separately. Before
+  relocating `sccache`, run `mise exec -- sccache --show-stats` from the
+  project and verify the server's reported cache location. A running server can
+  belong to another active build. Leave it running and use a separate endpoint
+  for the project being moved, or switch the shared server when its builds finish.
+  After migration, check the destination volume and the reported cache location.
+- Check large project `tmp` and `cache` directories for tracked files,
+  registered worktrees, and open files or active builds before removing them.
+  An ignored path can still hold irreplaceable output or an active checkout.
 - Inspect `dist`, packaging `build`/`work` staging trees, and duplicate release
   artifacts. Distinguish reproducible staging files from signed releases and
   historical archives. Keep the latter unless deletion is authorized.

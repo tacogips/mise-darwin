@@ -1,6 +1,6 @@
 # Cargo writes intermediate build artifacts outside each checkout, in one
 # directory per workspace path (each Git worktree gets its own). Final
 # binaries are still uplifted to the project's ./target. The relative path
-# resolves from the parent of ~/.cargo, so this is ~/builds/rust-targets/...
+# resolves from the parent of ~/.cargo, so this is ~/.builds/rust-targets/...
 [build]
-build-dir = "builds/rust-targets/{workspace-path-hash}"
+build-dir = ".builds/rust-targets/{workspace-path-hash}"

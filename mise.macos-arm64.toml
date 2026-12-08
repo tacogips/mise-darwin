@@ -9,6 +9,7 @@
 "brew:git-lfs" = "latest"
 "brew:gh" = "latest"
 "brew:neovim" = "latest"
+"brew:elan-init" = "latest"
 "brew:curl" = "latest"
 "brew:wget" = "latest"
 "brew:jq" = "latest"
@@ -64,11 +65,13 @@ autohide = true
 show_recents = false
 tilesize = 48
 
+# Keep macOS mouse acceleration (com.apple.mouse.linear intentionally omitted)
+# while tightening window, Finder, and Dock animations for snappier UI response.
 [bootstrap.macos.defaults]
-"NSGlobalDomain" = { AppleKeyboardUIMode = 3, ApplePressAndHoldEnabled = false, NSAutomaticCapitalizationEnabled = false, NSAutomaticDashSubstitutionEnabled = false, NSAutomaticPeriodSubstitutionEnabled = false, NSAutomaticQuoteSubstitutionEnabled = false, NSAutomaticSpellingCorrectionEnabled = false, AppleShowScrollBars = "Always", _HIHideMenuBar = false }
+"NSGlobalDomain" = { AppleKeyboardUIMode = 3, ApplePressAndHoldEnabled = false, NSAutomaticCapitalizationEnabled = false, NSAutomaticDashSubstitutionEnabled = false, NSAutomaticPeriodSubstitutionEnabled = false, NSAutomaticQuoteSubstitutionEnabled = false, NSAutomaticSpellingCorrectionEnabled = false, AppleShowScrollBars = "Always", _HIHideMenuBar = false, NSWindowResizeTime = 0.001 }
 "com.apple.controlcenter" = { BatteryShowPercentage = true }
-"com.apple.finder" = { AppleShowAllExtensions = true, ShowPathbar = true, ShowStatusBar = true, FXEnableExtensionChangeWarning = false, _FXShowPosixPathInTitle = true, FXPreferredViewStyle = "clmv" }
-"com.apple.dock" = { autohide = true, show-recents = false, tilesize = 48, minimize-to-application = true }
+"com.apple.finder" = { AppleShowAllExtensions = true, ShowPathbar = true, ShowStatusBar = true, FXEnableExtensionChangeWarning = false, _FXShowPosixPathInTitle = true, FXPreferredViewStyle = "clmv", DisableAllAnimations = true }
+"com.apple.dock" = { autohide = true, show-recents = false, tilesize = 48, minimize-to-application = true, autohide-delay = 0.0, autohide-time-modifier = 0.15, expose-animation-duration = 0.1 }
 "com.apple.Safari" = { ShowFullURLInSmartSearchField = true, ShowStatusBar = true, AutoFillPasswords = false, AutoOpenSafeDownloads = false }
 
 [bootstrap.user]
@@ -88,6 +91,7 @@ run = "killall Dock Finder 2>/dev/null || true"
 "~/.cargo/config.toml/build-dir" = { merge = true }
 "~/.config/mise/config.toml/runway-tools" = { merge = true, source = "dotfiles/.config/mise/runway-tools.toml" }
 "~/.pi/agent/keybindings.json" = { mode = "symlink" }
+"~/.gemini/antigravity-cli/keybindings.json" = { mode = "symlink" }
 "~/.config/fish/config.fish" = { mode = "symlink" }
 "~/.config/fish/conf.d/mise-aliases.fish" = { mode = "symlink" }
 "~/.config/fish/conf.d/shared-aliases.fish" = { mode = "symlink" }

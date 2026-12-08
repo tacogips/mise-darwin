@@ -1,20 +1,11 @@
-"""Keep the per-user CoreSimulator device set under ~/.builds."""
+"""Same-volume directory relocation with a link at the original path."""
 
 from __future__ import annotations
 
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
-
-from .command import run
-
-
-def locations(home: Path) -> tuple[Path, Path]:
-    return (
-        home / "Library/Developer/CoreSimulator/Devices",
-        home / ".builds/ios-simulator/Devices",
-    )
-
 
 def is_linked(source: Path, destination: Path) -> bool:
     return (
@@ -23,21 +14,6 @@ def is_linked(source: Path, destination: Path) -> bool:
         and destination.is_dir()
         and not destination.is_symlink()
     )
-
-
-def _require_idle() -> None:
-    result = run(
-        [
-            "/usr/bin/pgrep", "-u", str(os.getuid()), "-x",
-            "Xcode|xcodebuild|Simulator|DeviceHub|launchd_sim",
-        ],
-        capture=True,
-        check=False,
-    )
-    if result.returncode == 0:
-        raise RuntimeError("quit Xcode and Simulator and shut down booted devices before moving storage")
-    if result.returncode != 1:
-        raise RuntimeError(f"could not check whether Simulator is idle: {result.stderr.strip()}")
 
 
 def _link(source: Path, destination: Path) -> None:
@@ -60,7 +36,7 @@ def _move_and_link(source: Path, destination: Path) -> None:
     try:
         _link(source, destination)
     except BaseException:
-        # If CoreSimulator recreated Devices, preserve both directories.
+        # Preserve both directories if the application recreated the original path.
         try:
             source.mkdir(mode=0o700)
             destination.rename(source)
@@ -71,15 +47,23 @@ def _move_and_link(source: Path, destination: Path) -> None:
         raise
 
 
-def setup(home: Path, *, migrate: bool = False, dry_run: bool = False) -> bool:
-    source, destination = locations(home)
+def setup_directory(
+    home: Path,
+    source: Path,
+    destination: Path,
+    *,
+    label: str,
+    require_idle: Callable[[], None],
+    migrate: bool,
+    dry_run: bool,
+) -> bool:
     try:
         if is_linked(source, destination):
             print(f"already linked {source} -> {destination}")
             return True
         if source.is_symlink() or (source.exists() and not source.is_dir()):
             raise RuntimeError(f"unexpected or unavailable storage at {source}; check {destination}")
-        if source.parent.resolve() != home.resolve() / "Library/Developer/CoreSimulator":
+        if source.parent.resolve() != home.resolve() / source.parent.relative_to(home):
             raise RuntimeError(f"unexpected storage parent at {source.parent}")
 
         parent = destination.parent
@@ -99,13 +83,13 @@ def setup(home: Path, *, migrate: bool = False, dry_run: bool = False) -> bool:
         moving = source.is_dir()
         if moving:
             if not migrate:
-                raise RuntimeError("existing device set; run mise run ios-simulator:setup -- --migrate")
+                raise RuntimeError("existing directory; pass --migrate to move it")
             if destination.exists():
                 raise RuntimeError(f"both {source} and {destination} exist; preserve both stores")
             if source.stat().st_dev != parent.stat().st_dev:
                 raise RuntimeError("migration requires the same volume; see README.md for SSD migration")
             if not dry_run:
-                _require_idle()
+                require_idle()
 
         if dry_run:
             if moving:
@@ -124,5 +108,5 @@ def setup(home: Path, *, migrate: bool = False, dry_run: bool = False) -> bool:
         print(f"linked {source} -> {destination}")
         return True
     except (OSError, RuntimeError) as error:
-        print(f"warning: Simulator storage: {error}", file=sys.stderr)
+        print(f"warning: {label}: {error}", file=sys.stderr)
         return False

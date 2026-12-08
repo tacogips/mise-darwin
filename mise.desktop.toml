@@ -6,7 +6,9 @@
 "brew:container" = "latest"
 "brew:docker" = "latest"
 "brew:docker-compose" = "latest"
+"brew:duck" = "latest"
 "brew:herdr" = "latest"
+"brew-cask:cyberduck" = "latest"
 "mas:1440147259" = "latest" # AdGuard for Safari
 "mas:937984704" = "latest"  # Amphetamine
 "mas:640199958" = "latest"  # Apple Developer
@@ -15,9 +17,19 @@
 "mas:302584613" = "latest"  # Amazon Kindle
 "mas:497799835" = "latest"  # Xcode
 
-[tasks."ios-simulator:setup"]
-description = "Link the CoreSimulator device set to ~/.builds/ios-simulator"
-run = "python -m scripts.mise_darwin ios-simulator-setup"
+# Enable Chromium Memory Saver and stop background apps when browsers close
+# without modifying user profiles, cookies, or login state.
+[bootstrap.macos.defaults]
+"com.brave.Browser" = { HighEfficiencyModeEnabled = true, BackgroundModeEnabled = false }
+"com.google.Chrome" = { HighEfficiencyModeEnabled = true, BackgroundModeEnabled = false }
+
+[tasks."containers:setup"]
+description = "Link desktop container data to ~/.builds/containers"
+run = "python -m scripts.mise_darwin containers-setup"
+
+[tasks."builds:setup"]
+description = "Preview or migrate a desktop data store into ~/.builds"
+run = "python -m scripts.mise_darwin builds-setup"
 
 [tasks."tailscale:setup"]
 description = "Converge the Tailscale menu-bar app, login startup, and outbound-only policy"
