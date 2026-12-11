@@ -1,10 +1,42 @@
-# Desktop storage observations (2026-10-19)
+# Desktop storage observations
 
-These are results from one authorized cleanup, not a deletion schedule. Measure
-again on the current host and apply the user's current scope and retention.
+These measurements come from previous cleanups. Measure again on the current
+host and apply the user's current scope and retention.
 Paths below are home-relative or generic; preserve backups and actual data.
 
-## Where storage accumulated
+## Recurring hotspots (2026-12-03)
+
+These were measured before the related cleanup. Use absolute sizes to prioritize
+inspection and free space on the Data volume to verify the result.
+
+| Location | Observed size | What to inspect |
+| --- | ---: | --- |
+| Riela checkout | 38.1 GiB | `tmp` was 19.5 GiB and `dist` was 16.9 GiB. Inspect scratch artifacts, compilation stores, and Homebrew formula/cask staging first. Check tracked paths, linked worktrees, running processes, and archived releases before deleting entire directories. |
+| `~/.local/share/mise` | 32.9 GiB | Installed tools used 30.0 GiB, including 9.6 GiB of Swift. Preview with `mise prune --tools --dry-run`. Check the resulting versions against project pins and tools used outside loaded mise configurations, then prune the confirmed versions. |
+| `/Users/Shared` | 29.9 GiB | Mostly installed audio libraries, including Native Instruments content. Check product ownership and project dependencies. Use [Native Access](https://support.native-instruments.com/support/solutions/articles/69000879356-how-to-uninstall-native-instruments-software-from-a-mac-computer) to uninstall confirmed unused libraries by product. |
+| Workspace cleanup backups | 19.9 GiB | Look for hidden `.worktree-cleanup-backup-*` directories. Inspect manifests and recovery contents with the owning repositories before considering deletion. |
+| `~/.rustup/toolchains` | 17.3 GiB | Inventory separately from mise. Use `rustup toolchain list --verbose`, check the default, overrides, project pins, and running tools, then use `rustup toolchain uninstall` for the versions in scope. If a mise shim intercepts Rustup, use the standalone Rustup binary if installed. |
+| `~/Library/Developer/Xcode/iOS DeviceSupport` | 16.9 GiB | Cached on-device debugging support for iOS 26.5.1 and 26.5.2. Check whether those device/OS combinations are still needed. Xcode can recreate support when preparing a device. |
+| Apple container images | 8.11 GB | `container system df` showed 11 images and no active references. Recheck reclaimable images separately from Docker/Colima and Podman, and verify actual host free space if images are removed. |
+| CoreSimulator device data | 94.5 GiB | The standard Devices path was a symlink to `~/.builds/ios-simulator/Devices`. Use `xcrun simctl list -j devices` to locate the actual data. Measure runtime images separately with `xcrun simctl runtime list`. Device deletion also removes installed apps and their data. |
+
+### Project scratch and compiler caches
+
+Sizes below are prior measurements under the source checkout root. Recheck
+current sizes and use before treating a path as a cleanup candidate.
+
+| Location | Observed size | What to inspect |
+| --- | ---: | --- |
+| `vemna-run07-d15/tmp` | 9.5 GiB | Scratch data removed after checking tracked files, worktree registrations, and open files. |
+| `riela-packages/tmp` | 7.0 GiB | Verification scratch data removed after the same checks. |
+| `vemna/cache` | 6.9 GiB | Mostly project-local mise installs. Check for executables in use or linked from other tool locations when it reappears. Removed in this pass. |
+| `emaki/.mise/cache` | 5.5 GiB | Approximately 4.9 GiB of `sccache`, moved to `~/.builds/caches/sccache`. Also check the Cargo registry and pre-commit cache separately. |
+| `noko/.mise/cache` | 4.7 GiB | Approximately 4.0 GiB of `sccache`. Its live server was serving a release build during the migration of the other cache. |
+
+The three scratch and cache removals increased measured Data volume free space
+by 21.7 GiB. The project-local `sccache` move was a separate operation.
+
+## Where storage accumulated (2026-10-19)
 
 - Worktrees each carried their own Rust targets, Swift compilation results,
   dependencies, and copied test applications. Small source trees did not imply
