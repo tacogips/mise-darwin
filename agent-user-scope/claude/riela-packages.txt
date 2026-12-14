@@ -13,6 +13,8 @@ claude-code-website-builder
 fable-astra-design-plan-review-loop
 opus-terra-design-and-implement-review-loop
 gemini-neon-terra-design-and-implement-review-loop
+gemini-neon-claude-sonnet-design-and-implement-review-loop
+fable-claude-sonnet-design-and-implement-review-loop
 neon-opus-terra-optimization-loop
 riela-package-manager-skill
 riela-package-release-skill

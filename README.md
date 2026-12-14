@@ -664,7 +664,12 @@ to use a locally managed checkout without pulling it, and set
 `package registry sync` command is needed. The `fable-astra-design-plan-review-loop`
 package installs its Fable 5 / GPT-6 Astra design and implementation-plan
 review workflow with skills for both Claude Code and Codex (medium effort).
-The Codex and Claude Code design-and-implement loops, Gemini Neon/Terra,
+
+The Sonnet implementation variants `gemini-neon-claude-sonnet-design-and-implement-review-loop`
+and `fable-claude-sonnet-design-and-implement-review-loop` inherit the
+Gemini Neon/Terra workflow. Both use Claude Sonnet 5.5 for implementation.
+
+The Codex and Claude Code design-and-implement loops, both Sonnet variants, Gemini Neon/Terra,
 Opus/Terra and Neon/Opus/Terra optimization workflows ask agents to simulate
 invariants with Quint and check proofs with Lean 4 during design and after
 implementation. Fable/Astra checks the design and records replay instructions
