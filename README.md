@@ -540,6 +540,11 @@ Herdr, LazyGit, Yazi, bat/Delta, fzf, and eza. The Karabiner config
 includes the migrated ANSI/Kana symbol mappings. Desktop bootstrap applies the
 Git-managed Sora sea image to every macOS desktop.
 
+Ghostty disables desktop notifications from terminal programs (OSC 9 and
+777). Background sessions can still show status in Herdr without posting
+macOS banners through Ghostty. Reload with `Cmd+Shift+,` after editing
+`dotfiles/.config/ghostty/config`.
+
 Ghostty ignores Cmd+T to prevent accidental tab creation. It forwards Cmd+W
 to Herdr using the Kitty keyboard protocol (`csi:119;9u`). Herdr maps it to
 `close_tab` and asks for confirmation before closing the active tab. Reload

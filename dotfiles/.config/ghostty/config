@@ -12,6 +12,8 @@ command = /bin/sh -lc 'if command -v herdr >/dev/null 2>&1; then exec herdr; eli
 copy-on-select = false
 confirm-close-surface = false
 app-notifications = config-reload,no-clipboard-copy
+# Suppress macOS banners requested by terminal programs via OSC 9 or 777.
+desktop-notifications = false
 keybind = cmd+d=ignore
 keybind = cmd+n=ignore
 keybind = cmd+t=ignore
