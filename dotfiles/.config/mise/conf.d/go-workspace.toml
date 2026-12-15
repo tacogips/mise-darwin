@@ -1,0 +1,5 @@
+[settings.go]
+set_gobin = false
+
+[env]
+_.path = ["{{ env.HOME }}/.builds/go/bin"]

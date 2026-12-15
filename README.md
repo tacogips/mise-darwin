@@ -83,6 +83,24 @@ locations. [mise directories](https://mise.jdx.dev/directories.html) ·
 The Xcode link applies only to per-user debugging symbols and device support.
 Check a physical device with the SSD mounted before relying on the relocation.
 
+## Go workspace
+
+Bootstrap sets `GOPATH` to `~/.builds/go` in Go's macOS user configuration
+while preserving other Go settings. By default, Go downloads modules into
+`~/.builds/go/pkg/mod` and `go install` writes executables to
+`~/.builds/go/bin`. The global mise configuration adds that bin directory to
+`PATH` and lets Go honor a custom `GOBIN`. Projects can still set their own
+cache paths. Existing data in `~/go` stays in place.
+
+Apply just the Go workspace settings and check the effective workspace:
+
+```sh
+mise -E macos-arm64 -E desktop dot apply \
+  '~/Library/Application Support/go/env/gopath' \
+  '~/.config/mise/conf.d/go-workspace.toml'
+mise exec -- go env GOPATH
+```
+
 ## iOS Simulator storage
 
 CoreSimulator uses its standard local device directory at
@@ -597,11 +615,17 @@ parent of `~/.cargo`, so every Rust workspace and each Git worktree writes its
 intermediate artifacts to its own `~/.builds/rust-targets/<hash>/` directory.
 Final binaries are still uplifted to the project's `./target`. `cargo clean`
 in a workspace also removes its build directory. To move build artifacts to an
-external disk, replace `~/.builds` with a symlink while no build is running. To
-apply only this setting, run:
+external disk, replace `~/.builds` with a symlink while no build is running.
+
+`cargo install` uses `~/.builds/cargo` as its default installation root, and
+global mise activation adds `~/.builds/cargo/bin` to `PATH`. Cargo keeps its
+metadata for new installs in the same root. Existing installs in
+`~/.cargo/bin` stay in place. Apply just the Cargo storage and PATH settings:
 
 ```sh
-mise -E macos-arm64 -E desktop dot apply '~/.cargo/config.toml/build-dir'
+mise -E macos-arm64 -E desktop dot apply \
+  '~/.cargo/config.toml/storage' \
+  '~/.config/mise/conf.d/cargo-install.toml'
 ```
 
 Bootstrap installs the `runway-api` CLI in `~/.local/bin`, a user-scope `uv`

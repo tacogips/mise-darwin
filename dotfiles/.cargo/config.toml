@@ -4,3 +4,6 @@
 # resolves from the parent of ~/.cargo, so this is ~/.builds/rust-targets/...
 [build]
 build-dir = ".builds/rust-targets/{workspace-path-hash}"
+
+[install]
+root = ".builds/cargo"
