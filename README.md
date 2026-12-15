@@ -83,6 +83,25 @@ locations. [mise directories](https://mise.jdx.dev/directories.html) ·
 The Xcode link applies only to per-user debugging symbols and device support.
 Check a physical device with the SSD mounted before relying on the relocation.
 
+### Full Cargo and Rustup homes on the SSD
+
+For a manual relocation, keep the original home paths as symlinks:
+
+| Original path | Destination | Contents |
+| --- | --- | --- |
+| `~/.cargo` | `~/.builds/cargo` | Rustup executable and proxies, Cargo config, registries, installed commands, and install records |
+| `~/.rustup` | `~/.builds/rustup/home` | Rustup settings and downloads, with the existing links to `~/.builds/rustup/toolchains` and `~/.builds/rustup/tmp` |
+
+Stop Cargo, Rustup, and any running Rust language servers before copying.
+Check for existing data in the destination first. In particular, both Cargo
+roots can contain installed binaries and records in `.crates.toml` and
+`.crates2.json`. Preserve both roots if both contain installs until you can
+resolve any conflicts. Copy the homes with symlinks intact and verify the
+copies before replacing the original paths with links. Keep the originals
+until `cargo install --list`, `rustup toolchain list`, and `rustc --version`
+work through the new links. Global mise activation puts `~/.builds/cargo/bin`
+on `PATH`.
+
 ## Go workspace
 
 Bootstrap sets `GOPATH` to `~/.builds/go` in Go's macOS user configuration
