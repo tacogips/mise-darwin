@@ -1,0 +1,2 @@
+[env]
+ODIN_BUILD_ROOT = "{{ env.ODIN_BUILD_ROOT | default(value=env.HOME ~ '/.builds/odin') }}"

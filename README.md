@@ -628,6 +628,20 @@ mise -E macos-arm64 -E desktop dot apply \
   '~/.config/mise/conf.d/cargo-install.toml'
 ```
 
+Global mise activation defaults `ODIN_BUILD_ROOT` to `~/.builds/odin` and
+respects an explicit override. Projects using the `ign-template/odin-v1`
+build wrapper put outputs in `<package>-<hash>/` under that root. The hash
+is the first 12 hexadecimal digits of SHA-256 of the resolved absolute
+package path. Private `run-*` directories live directly in that directory
+and are removed when the compiler exits. Only the wrapper sets the temporary
+directory for its children. Other tools keep their normal temporary paths.
+
+Apply only the Odin setting with the following command.
+
+```sh
+mise -E macos-arm64 -E desktop dot apply '~/.config/mise/conf.d/odin-build.toml'
+```
+
 Bootstrap installs the `runway-api` CLI in `~/.local/bin`, a user-scope `uv`
 runtime, and FFmpeg for media finishing. The CLI calls Runway's Developer API
 directly from any directory; it does not use MCP. See [Runway CLI setup](docs/runway.md)
