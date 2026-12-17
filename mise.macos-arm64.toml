@@ -89,6 +89,7 @@ run = "killall Dock Finder 2>/dev/null || true"
 "~/.kiro/settings/cli.json/chat.disableTrustAllConfirmation" = { merge = true }
 "~/.kiro/settings/permissions.yaml" = { mode = "symlink" }
 "~/.cargo/config.toml/storage" = { merge = true }
+"~/.config/raven/config.toml/storage" = { merge = true }
 "~/.config/mise/conf.d/cargo-install.toml" = { mode = "symlink" }
 "~/Library/Application Support/go/env/gopath" = { merge = true, format = "ini", template = "tera", permissions = "0600" }
 "~/.config/mise/conf.d/go-workspace.toml" = { mode = "symlink" }

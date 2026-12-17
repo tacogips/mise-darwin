@@ -647,6 +647,15 @@ mise -E macos-arm64 -E desktop dot apply \
   '~/.config/mise/conf.d/cargo-install.toml'
 ```
 
+Bootstrap merges `build.build-dir` into `~/.config/raven/config.toml` while
+preserving unrelated keys. Raven links each checkout's `.raven` to
+`~/.builds/raven/{workspace-name}-{workspace-path-hash}`. The hash uses the
+first 16 hex digits of SHA-256 of the canonical checkout path. A process
+can override the parent with `RAVEN_BUILD_ROOT`. To apply just this setting,
+run `mise -E macos-arm64 -E desktop bootstrap dotfiles apply '~/.config/raven/config.toml/storage'`.
+Check the destination in a project with `raven builds path`. Existing local
+output stays in place until you run `raven builds migrate` with all jobs idle.
+
 Global mise activation defaults `ODIN_BUILD_ROOT` to `~/.builds/odin` and
 respects an explicit override. Projects using the `ign-template/odin-v1`
 build wrapper put outputs in `<package>-<hash>/` under that root. The hash
