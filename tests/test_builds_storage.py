@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import tempfile
+import tomllib
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from io import StringIO
@@ -19,6 +20,21 @@ class BuildsStorageTests(unittest.TestCase):
         self.enterContext(patch.dict(os.environ, clear=True))
         self.enterContext(redirect_stdout(StringIO()))
         self.enterContext(redirect_stderr(StringIO()))
+
+    def test_cargo_and_raven_build_dirs_stay_under_hidden_builds(self) -> None:
+        repo = Path(__file__).resolve().parents[1]
+        profile = tomllib.loads((repo / "mise.macos-arm64.toml").read_text())
+        # Cargo resolves relative paths from the parent of ~/.cargo.
+        expected = {
+            ".cargo/config.toml": ".builds/rust-targets/{workspace-path-hash}",
+            ".config/raven/config.toml": "~/.builds/raven/{workspace-name}-{workspace-path-hash}",
+        }
+        for path, pattern in expected.items():
+            with self.subTest(path=path):
+                entry = profile["dotfiles"][f"~/{path}/storage"]
+                self.assertIs(entry["merge"], True)
+                config = tomllib.loads((repo / "dotfiles" / path).read_text())
+                self.assertEqual(config["build"]["build-dir"], pattern)
 
     def test_preview_leaves_all_stores_unchanged(self) -> None:
         for name, (source, destination) in builds_storage.locations(self.home).items():
