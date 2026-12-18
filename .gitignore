@@ -4,3 +4,5 @@ mise.*.local.toml
 .mise/
 __pycache__/
 *.py[cod]
+
+/ODIN-HANDOFF-*.md
