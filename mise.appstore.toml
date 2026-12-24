@@ -1,0 +1,10 @@
+# mas finds installed apps through Spotlight, which mise.desktop.toml turns off.
+# ./bootstrap loads this profile only while Spotlight indexing is still on.
+[bootstrap.packages]
+"mas:1440147259" = "latest" # AdGuard for Safari
+"mas:937984704" = "latest"  # Amphetamine
+"mas:640199958" = "latest"  # Apple Developer
+"mas:1352778147" = "latest" # Bitwarden
+"mas:1033342465" = "latest" # Just Press Record
+"mas:302584613" = "latest"  # Amazon Kindle
+"mas:497799835" = "latest"  # Xcode

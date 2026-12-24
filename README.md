@@ -160,13 +160,46 @@ using the SSD, preserve any new data written there, remove the `~/.builds`
 symlink, and rename the backup to `~/.builds`. Mount the SSD before using the
 moved stores.
 
+## Spotlight and Time Machine
+
+`mise.desktop.toml` turns off Spotlight indexing on every mounted volume and
+Time Machine's automatic backups. This needs mise 2026.11.16 or later; older
+versions refuse to load the profile, so run `brew upgrade mise` first.
+Preview, apply and check with:
+
+```sh
+mise -E macos-arm64 -E desktop bootstrap macos defaults apply --dry-run
+mise -E macos-arm64 -E desktop bootstrap macos defaults apply   # uses sudo
+mdutil -as
+```
+
+Finder, Mail and Command-Space searches lose file and content results. A volume
+mounted later keeps its own state until the next apply. macOS protects the
+`mds`, `backupd` and `fseventsd` daemons, so they still exist but have little to do.
+
+Raycast File Search has its own index, which these settings do not affect.
+`~/.rayignore` and `~/.builds/.rayignore` keep generated output out of it, also
+when Raycast reaches the folder through the SSD's own path. Mount the SSD before
+applying dotfiles.
+
+`mas` finds installed apps through Spotlight, so the App Store packages are in
+`mise.appstore.toml`. `./bootstrap` includes them only while indexing is on, as on
+a new Mac. To install or update them later:
+
+```sh
+sudo mdutil -i on /System/Volumes/Data   # wait until `mas list` shows the apps
+mise -E appstore bootstrap packages apply
+sudo mdutil -i off /System/Volumes/Data
+```
+
 ## Repository layout
 
 ```text
 .miserc.toml                 Default platform and desktop environments
 mise.toml                    Shared tools, environment variables, and tasks
 mise.macos-arm64.toml        Apple Silicon packages, defaults, and dotfiles
-mise.desktop.toml            Desktop GUI and Mac App Store applications
+mise.desktop.toml            Desktop GUI applications
+mise.appstore.toml           Mac App Store applications
 dotfiles/.config/nvim/       Lua and lazy.nvim configuration
 assets/wallpapers/           Git-managed desktop wallpaper
 agent-user-scope/claude/     Claude Code commands, skills, and Riela package list
@@ -210,7 +243,8 @@ defines the following environments:
 | `-E` value | Configuration file | Purpose |
 | --- | --- | --- |
 | `macos-arm64` | `mise.macos-arm64.toml` | Shared Apple Silicon packages, dotfiles, macOS defaults, and login shell |
-| `desktop` | `mise.desktop.toml` | Development desktop packages, GUI applications, and Mac App Store apps |
+| `desktop` | `mise.desktop.toml` | Development desktop packages and GUI applications |
+| `appstore` | `mise.appstore.toml` | Mac App Store apps; needs the Spotlight index |
 
 To use Command-Space for Raycast, open Raycast Settings → General, click
 Raycast Hotkey, and press Command-Space. Disable Spotlight's Command-Space

@@ -9,19 +9,29 @@
 "brew:duck" = "latest"
 "brew:herdr" = "latest"
 "brew-cask:cyberduck" = "latest"
-"mas:1440147259" = "latest" # AdGuard for Safari
-"mas:937984704" = "latest"  # Amphetamine
-"mas:640199958" = "latest"  # Apple Developer
-"mas:1352778147" = "latest" # Bitwarden
-"mas:1033342465" = "latest" # Just Press Record
-"mas:302584613" = "latest"  # Amazon Kindle
-"mas:497799835" = "latest"  # Xcode
 
 # Enable Chromium Memory Saver and stop background apps when browsers close
 # without modifying user profiles, cookies, or login state.
 [bootstrap.macos.defaults]
 "com.brave.Browser" = { HighEfficiencyModeEnabled = true, BackgroundModeEnabled = false }
 "com.google.Chrome" = { HighEfficiencyModeEnabled = true, BackgroundModeEnabled = false }
+
+# Keep Spotlight from indexing any mounted volume. Needs sudo.
+[bootstrap.settings.macos.spotlight]
+indexing = false
+
+# Keep Time Machine from backing up on a schedule or offering new disks. Needs sudo.
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.TimeMachine"
+key = "AutoBackup"
+scope = "system"
+value = false
+
+[[bootstrap.settings.macos.defaults_entries]]
+domain = "com.apple.TimeMachine"
+key = "DoNotOfferNewDisksForBackup"
+scope = "system"
+value = true
 
 [tasks."containers:setup"]
 description = "Link desktop container data to ~/.builds/containers"

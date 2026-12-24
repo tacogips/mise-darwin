@@ -39,4 +39,11 @@ if ! command -v mise >/dev/null 2>&1; then
   exit 127
 fi
 
+# The App Store packages need the Spotlight index that the desktop profile turns off.
+case "$(mdutil -s /System/Volumes/Data 2>/dev/null)" in
+  *"Indexing enabled"*)
+    exec mise -E macos-arm64 -E desktop -E appstore bootstrap --yes "$@"
+    ;;
+esac
+echo "Spotlight indexing is off; skipping App Store packages." >&2
 exec mise -E macos-arm64 -E desktop bootstrap --yes "$@"
