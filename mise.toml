@@ -20,6 +20,7 @@ XDG_BIN_HOME = "{{ env.HOME }}/.local/bin"
 DEVELOPER_DIR = "/Applications/Xcode.app/Contents/Developer"
 SDKROOT = "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk"
 TOOLCHAINS = "com.apple.dt.toolchain.XcodeDefault"
+CLOUDSDK_PYTHON = { value = "{{ tools.python.path }}/bin/python3", tools = true }
 _.path = [
   "{{ env.HOME }}/.local/bin",
   "/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin",
@@ -35,7 +36,7 @@ node = "24.22.1"
 bun = "1.4.4"
 zig = "latest"
 gitleaks = "latest"
-gcloud = "latest"
+gcloud = { version = "latest", depends = ["python"] }
 pre-commit = "latest"
 "aqua:anomalyco/opencode" = "latest"
 pi = "latest"

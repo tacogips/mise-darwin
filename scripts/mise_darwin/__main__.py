@@ -66,7 +66,7 @@ def parser() -> argparse.ArgumentParser:
     )
     container_setup.add_argument("--dry-run", action="store_true")
     tailscale_setup = subcommands.add_parser(
-        "tailscale-setup", help="configure the outbound-only Tailscale desktop app"
+        "tailscale-setup", help="set up the Tailscale system service and SSH"
     )
     tailscale_setup.add_argument("--dry-run", action="store_true")
     subcommands.add_parser(

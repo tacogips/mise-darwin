@@ -106,13 +106,9 @@ def wallpaper_check() -> CheckResult:
     return CheckResult(ok, "managed wallpaper is not set on every desktop")
 
 
-def tailscale_policies_check(home: Path) -> CheckResult:
-    preferences = home / "Library/Preferences/io.tailscale.ipn.macsys.plist"
-    for key, _, _, expected in tailscale.POLICIES:
-        current = run(["defaults", "read", preferences, key], capture=True, check=False)
-        if current.returncode != 0 or current.stdout.strip() != expected:
-            return CheckResult(False, f"Tailscale policy {key} is not {expected!r}")
-    return CheckResult(True)
+def tailscale_ssh_check(home: Path) -> CheckResult:
+    problem = tailscale.ssh_problem(home)
+    return CheckResult(problem is None, problem or "")
 
 
 def container_storage_check(storage: container_storage.Storage) -> Check:
@@ -208,9 +204,9 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
         checks.extend(
             [
                 ("desktop wallpaper", wallpaper_check),
-                ("Tailscale menu-bar app", path_check(tailscale.APP)),
-                ("Tailscale CLI", executable_check("tailscale")),
-                ("Tailscale login/outbound policy", lambda: tailscale_policies_check(home)),
+                ("Tailscale CLI (Homebrew-managed)", homebrew_owned("tailscale")),
+                ("Tailscale daemon", path_check(Path(tailscale.DAEMON), kind="file")),
+                ("Tailscale SSH", lambda: tailscale_ssh_check(home)),
                 ("riela", executable_check("riela")),
                 (
                     "Riela Codex user skill",

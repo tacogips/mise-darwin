@@ -9,6 +9,7 @@
 "brew:duck" = "latest"
 "brew:herdr" = "latest"
 "brew:rclone" = "latest"
+"brew:tailscale" = "latest"
 "brew-cask:cyberduck" = "latest"
 
 # Enable Chromium Memory Saver and stop background apps when browsers close
@@ -58,5 +59,5 @@ description = "Preview expired output under ~/.builds, or delete it with --apply
 run = "python scripts/mise_darwin/builds_gc.py"
 
 [tasks."tailscale:setup"]
-description = "Converge the Tailscale menu-bar app, login startup, and outbound-only policy"
+description = "Set up the Tailscale system service and Tailscale SSH"
 run = "python -m scripts.mise_darwin tailscale-setup"

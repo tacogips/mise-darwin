@@ -258,9 +258,11 @@ Brewfile.*                   Casks and third-party tap packages
 `desktop` environment by default. This repository targets development desktop
 Macs only.
 
-The Google Cloud CLI (`gcloud`) is managed by mise in `mise.toml`. Run
-`mise install gcloud` to install it, then `mise exec -- gcloud version` to verify
-the installation. Authenticate with `gcloud auth login` when needed.
+The Google Cloud CLI (`gcloud`) depends on the mise-managed Python in
+`mise.toml`. Bootstrap installs Python first and passes its interpreter to the
+gcloud installer and CLI through `CLOUDSDK_PYTHON`. Run `mise install gcloud`
+to retry an interrupted install, then verify it with `mise exec -- gcloud version`.
+Authenticate with `gcloud auth login` when needed.
 
 OpenCode is managed by mise in `mise.toml` through `aqua:anomalyco/opencode`.
 Run `mise install aqua:anomalyco/opencode` to install it, then
@@ -379,47 +381,46 @@ Gemini requires Apple Silicon and macOS 15 or later. Open Gemini from
 Applications and sign in with your Google Account to finish setup. See the
 [Gemini for Mac setup guide](https://support.google.com/gemini/answer/17011627).
 
-The desktop Brewfile installs the standalone Tailscale.app through the
-`tailscale-app` cask. It provides a menu-bar icon and the `tailscale` CLI for
-outbound SSH connections; this Mac does not host Tailscale SSH.
+Desktop bootstrap installs the Homebrew `tailscale` formula through mise's
+`brew:tailscale` package backend. It provides `tailscale` and the
+`tailscaled` daemon with Tailscale SSH server support. Bootstrap uses sudo
+to register the Homebrew service with launchd so it starts at boot. For a device
+already connected through the daemon, bootstrap enables Tailscale SSH while
+preserving its other Tailscale settings.
 
-Desktop bootstrap configures the documented standalone-app policies at
-`~/Library/Preferences/io.tailscale.ipn.macsys.plist`:
+If this Mac uses the GUI app, migrate at the console or with another way to
+reach the Mac. Disconnect and quit Tailscale, uninstall the GUI app, and
+reboot before starting the system daemon. For the Homebrew cask, run
+`brew uninstall --cask tailscale-app` without `--zap`. For an App Store or
+manually installed GUI app, follow the
+[macOS variant switching instructions](https://tailscale.com/docs/concepts/macos-variants).
+Bootstrap defers service setup while the GUI app is installed. It backs up
+the old repository-managed CLI launcher as
+`~/.local/bin/tailscale.mise-darwin-backup` when switching to the formula.
+Any old GUI preferences and authentication data are left in place.
 
-- `TailscaleStartOnLogin = true`: start the app at user login.
-- `AllowIncomingConnections = "never"`: block incoming tailnet connections
-  while allowing outgoing connections.
-
-Bootstrap preserves unrelated preferences, opens the app if it is not running,
-and installs a managed Python CLI launcher at `~/.local/bin/tailscale`, which
-forwards arguments to the app's binary. It preserves unrelated files at that
-path and reports conflicts instead of overwriting them. Bootstrap also
-retires the known Homebrew/mise CLI-only daemons before installing the GUI
-app. It validates each daemon's label and executable, backs up its plist next
-to the original as `*.plist.mise-darwin-backup-<timestamp>`, unregisters the
-service, and uninstalls only the `tailscale` formula. Customized or symlinked
-service definitions are rejected; authentication data is preserved.
-If starting the old service with sudo changed formula ownership, setup restores
-ownership only inside its Tailscale keg and its validated `opt/tailscale` link
-before asking Homebrew to uninstall it.
-
-Apply just the Tailscale setup, or preview it without changing the host:
+Preview or rerun Tailscale setup independently of desktop bootstrap.
 
 ```sh
 mise -E macos-arm64 -E desktop run tailscale:setup -- --dry-run
 mise -E macos-arm64 -E desktop run tailscale:setup
 ```
 
-The same setup runs during the normal desktop bootstrap. Package installation
-and removal of root daemons can require sudo. On a new Mac, approve the system
-extension and VPN configuration and sign in when the app prompts; bootstrap
-does not bypass these macOS approvals or store authentication credentials.
-The app's first launch registers its login helper. Use `tailscale ssh user@host`
-after sign-in; the destination must support Tailscale SSH and its tailnet policy
-must permit your connection. `mise run verify` checks the app, CLI, and both
-configured policies. See [system policies](https://tailscale.com/docs/features/tailscale-system-policies),
-[standalone preferences](https://tailscale.com/docs/integrations/mdm/mac),
-and [macOS variants](https://tailscale.com/docs/concepts/macos-variants).
+Sign in on the Mac and enable Tailscale SSH if this daemon has never been
+enrolled. The browser sign-in may register the Mac as a new tailnet device.
+
+```sh
+sudo /opt/homebrew/bin/tailscale up --ssh
+tailscale status
+```
+
+Allow the client to reach the Mac on port 22 in the tailnet network policy
+and add a Tailscale SSH rule for the source identity and destination user.
+From a tailnet client, connect with `ssh user@hostname` using the Mac's
+MagicDNS name. macOS Remote Login is unnecessary for Tailscale SSH.
+`mise -E macos-arm64 -E desktop run verify` checks the Homebrew CLI, system
+daemon, and local SSH setting.
+[Configure Tailscale SSH access](https://tailscale.com/docs/features/tailscale-ssh)
 
 Use `$google-service-gateway-oauth-setup` in Codex for Google gateway authentication
 setup. It uses Service gateway for projects, API enablement, and local client
