@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
-from . import agents, container_storage, tailscale, wallpaper
+from . import agents, container_storage, spotlight, tailscale, wallpaper
 from .command import run
 
 
@@ -111,6 +111,10 @@ def tailscale_ssh_check(home: Path) -> CheckResult:
     return CheckResult(problem is None, problem or "")
 
 
+def spotlight_shortcuts_check() -> CheckResult:
+    return CheckResult(not spotlight.enabled_shortcuts(), "Spotlight shortcuts are still enabled")
+
+
 def container_storage_check(storage: container_storage.Storage) -> Check:
     def check() -> CheckResult:
         problem = storage.problem()
@@ -204,6 +208,11 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
         checks.extend(
             [
                 ("desktop wallpaper", wallpaper_check),
+                (
+                    "Raycast",
+                    path_check(Path("/Applications/Raycast.app/Contents/Info.plist"), kind="file"),
+                ),
+                ("Spotlight shortcuts disabled", spotlight_shortcuts_check),
                 ("Tailscale CLI (Homebrew-managed)", homebrew_owned("tailscale")),
                 ("Tailscale daemon", path_check(Path(tailscale.DAEMON), kind="file")),
                 ("Tailscale SSH", lambda: tailscale_ssh_check(home)),
@@ -233,12 +242,6 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
                     ),
                 ),
                 ("cursor-agent (Homebrew-managed)", homebrew_owned("cursor-agent")),
-                (
-                    "Cursor Peekaboo skill",
-                    path_check(
-                        agent_paths.cursor_skills / "peekaboo/SKILL.md", kind="file"
-                    ),
-                ),
                 (
                     "builds-gc command",
                     path_check(home / ".local/bin/builds-gc", kind="file"),

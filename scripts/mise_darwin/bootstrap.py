@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import cast
 
 from . import (
-    REPO_ROOT, agents, builds_storage, container_storage, tailscale, wallpaper,
+    REPO_ROOT, agents, builds_storage, container_storage, spotlight, tailscale, wallpaper,
 )
 from .command import atomic_write, command_exists, run
 
@@ -38,18 +38,19 @@ REQUIRED_USER_SKILLS = (
 )
 
 
-def _converge_brewfiles(profile: str) -> None:
+def converge_brewfiles(profile: str) -> None:
     for brewfile in (REPO_ROOT / "Brewfile.common", REPO_ROOT / f"Brewfile.{profile}"):
         if not brewfile.is_file():
             continue
-        status = run(["brew", "bundle", "check", "--file", brewfile], quiet=True, check=False)
+        options = ["--file", str(brewfile), "--no-upgrade"]
+        status = run(["brew", "bundle", "check", *options], quiet=True, check=False)
         if status.returncode != 0:
-            run(["brew", "bundle", "--file", brewfile])
+            run(["brew", "bundle", "install", *options])
 
 
 def _trust_brew_taps(profile: str) -> None:
     taps = (
-        ("tacogips/tap", "tonyxiao/tap", "steipete/tap", "slp/krunkit", "nikitabobko/tap")
+        ("tacogips/tap", "tonyxiao/tap", "slp/krunkit", "nikitabobko/tap")
         if profile == "desktop"
         else ("slp/krunkit",)
     )
@@ -89,13 +90,15 @@ def converge_riela_packages(home: Path) -> None:
         # Riela's own skill projections are discarded by agents.refresh_skills,
         # so a fresh install may overwrite leftovers from the previous refresh.
         action = ["update", package_id] if installed_now else ["install", package_id, "--overwrite"]
+        # Riela also uses these options for dependencies. A fixed --source
+        # resolves each dependency to its parent package again.
         run(
             [
                 "riela",
                 "package",
                 *action,
-                "--source",
-                source,
+                "--local-path",
+                checkout,
                 "--scope",
                 "user",
                 "--output",
@@ -273,10 +276,11 @@ def apply(profile: str) -> None:
 
     _trust_brew_taps(profile)
     if profile == "desktop":
+        spotlight.disable_shortcuts()
         tailscale.apply()
-    _converge_brewfiles(profile)
+    converge_brewfiles(profile)
     converge_riela_packages(home)
-    agents.install(profile=profile, home=home)
+    agents.install(home=home)
     if command_exists("riela"):
         verify_required_user_skills(home)
     agents.converge_codex_skill_visibility(home)

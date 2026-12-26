@@ -24,7 +24,7 @@ class AgentPathsTests(unittest.TestCase):
         self.assertEqual(paths.skills("codex"), home / ".codex/skills")
         self.assertEqual(paths.codex_skills, home / ".codex/skills")
         self.assertEqual(paths.claude_skills, home / ".claude/skills")
-        self.assertEqual(paths.cursor_skills, home / ".cursor/skills")
+        self.assertEqual(paths.cursor_config, home / ".cursor/cli-config.json")
 
 
 class ClaudeSettingsTests(unittest.TestCase):

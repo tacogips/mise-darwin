@@ -11,6 +11,7 @@
 "brew:rclone" = "latest"
 "brew:tailscale" = "latest"
 "brew-cask:cyberduck" = "latest"
+"brew-cask:raycast" = "latest"
 
 # Enable Chromium Memory Saver and stop background apps when browsers close
 # without modifying user profiles, cookies, or login state.

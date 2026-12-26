@@ -80,14 +80,6 @@ class AgentPaths:
     def cursor_config(self) -> Path:
         return self.home / ".cursor/cli-config.json"
 
-    @property
-    def cursor_mcp_config(self) -> Path:
-        return self.home / ".cursor/mcp.json"
-
-    @property
-    def cursor_skills(self) -> Path:
-        return self.home / ".cursor/skills"
-
 
 def _set_implicit_invocation(skill: Path, *, allowed: bool) -> None:
     metadata = skill / "agents/openai.yaml"
@@ -224,7 +216,7 @@ def converge_claude_settings(home: Path) -> None:
     atomic_write(path, json.dumps(settings, indent=2) + "\n", mode=0o600)
 
 
-def install(*, profile: str, home: Path | None = None) -> None:
+def install(*, home: Path | None = None) -> None:
     home = home or Path.home()
     paths = AgentPaths(home)
     source_root = REPO_ROOT / "agent-user-scope"
@@ -242,9 +234,3 @@ def install(*, profile: str, home: Path | None = None) -> None:
             path.unlink()
 
     sync_file(source_root / "cursor/cli-config.json", paths.cursor_config)
-    if profile == "desktop":
-        sync_file(source_root / "cursor/mcp.json", paths.cursor_mcp_config)
-        sync_directory(
-            source_root / "cursor/skills/peekaboo",
-            paths.cursor_skills / "peekaboo",
-        )

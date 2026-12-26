@@ -221,7 +221,8 @@ Finder, Mail and Command-Space searches lose file and content results. A volume
 mounted later keeps its own state until the next apply. macOS protects the
 `mds`, `backupd` and `fseventsd` daemons, so they still exist but have little to do.
 
-Raycast File Search has its own index, which these settings do not affect.
+The desktop profile installs Raycast and disables both Spotlight keyboard
+shortcuts for the current user. Raycast File Search uses its own index.
 `~/.rayignore` and `~/.builds/.rayignore` keep generated output out of it, also
 when Raycast reaches the folder through the SSD's own path. Mount the SSD before
 applying dotfiles.
@@ -293,10 +294,8 @@ defines the following environments:
 | `appstore` | `mise.appstore.toml` | Mac App Store apps; needs the Spotlight index |
 
 To use Command-Space for Raycast, open Raycast Settings → General, click
-Raycast Hotkey, and press Command-Space. Disable Spotlight's Command-Space
-shortcut in System Settings → Keyboard → Keyboard Shortcuts → Spotlight first.
-Raycast's shortcut must be changed in the app; writing its preference with
-`defaults` does not update its active shortcut reliably.
+Raycast Hotkey, and press Command-Space. If macOS still reserves the shortcut
+after bootstrap, log out and back in before assigning it.
 
 Desktop commands use the defaults directly:
 
@@ -776,8 +775,7 @@ Codex's bundled `.system` skills, and Claude Code's account-synced `synced`
 store), deleting `~/.agents/skills/`, and recreating only the skills
 defined above. Skills installed by hand or by other tools do not survive a
 refresh; add them to `agent-user-scope/` instead. `agent-user-scope/` also holds
-the Claude commands, Cursor CLI configuration, Peekaboo MCP configuration, and
-Cursor skill.
+the Claude commands and Cursor CLI configuration.
 
 The `disk-cleanup` skill covers Rust targets, SwiftPM/Xcode compilation outputs,
 package caches, and container build storage. It preserves source, active builds,
@@ -785,6 +783,12 @@ release archives, and persistent volumes, and verifies reclaimed host space.
 
 The Codex `verification-scratch-cleanup` skill manages disposable build and
 test directories from creation through cleanup at the end of a verification run.
+
+Desktop bootstrap installs missing Brewfile packages. Use
+`mise run upgrade-brew-desktop` to upgrade them. The desktop editor cask is
+`grok-build-app`.
+Riela resolves managed user packages and their dependencies from the local
+`riela-packages` checkout.
 
 The `cursor-agent` CLI is owned by the `cursor-cli` Homebrew cask in
 `Brewfile.desktop`, so `mise run upgrade-brew-desktop` updates it. Cursor's own

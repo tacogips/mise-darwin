@@ -17,7 +17,7 @@ Source: `tacogips/nix/nixos/darwin` and its shared Home Manager modules.
 - Hierarchical Neovim Lua configuration with lazy.nvim, LSP, completion, formatting, Telescope, Yazi, and filetype modules
 - Pinned Yazi Git plugin, Sora theme, git-diff tree, enter-directory behavior, and custom keymap
 - Apple Gateway, Calendar, Clock, Mail, Notes, Notifications, Reminders, and Schedule user skills
-- Claude user commands, Claude/Codex shared user skills, Cursor CLI/MCP settings, and the Peekaboo Cursor skill
+- Claude user commands, Claude/Codex shared user skills, and Cursor CLI settings
 - Riela desktop CLI/App and all declared user-scope development workflow/skill packages
 - GitHub token lifecycle Fish functions and the commit/push credential safety skill
 - Profile dry-runs, verification task, lockfile, and guarded Nix uninstall task
@@ -28,6 +28,11 @@ Source: `tacogips/nix/nixos/darwin` and its shared Home Manager modules.
 
 - Run Neovim once, review the generated `lazy-lock.json`, and commit it.
 - Apply and verify both physical hosts. Only then run `mise run nix:uninstall -- --confirm` on each host.
+
+On desktops that previously installed Peekaboo through this repository, remove
+the installed Peekaboo formula, the `peekaboo` server entry in
+`~/.cursor/mcp.json`, and the former managed `~/.cursor/skills/peekaboo` skill
+if they are still present. Preserve other entries in the MCP configuration.
 
 The old Nix garbage-collector LaunchDaemon is intentionally not recreated. It
 is removed with Nix and has no purpose after migration.

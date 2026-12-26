@@ -8,10 +8,12 @@ import unittest
 from pathlib import Path
 from unittest.mock import Mock, call, patch
 
+from scripts.mise_darwin import spotlight
 from scripts.mise_darwin.bootstrap import (
     AEROSPACE_AGENT_LABEL,
     BAT_THEME,
     DOCKER_PLUGIN_DIRS,
+    converge_brewfiles,
     converge_riela_packages,
     converge_riela_cli_quarantine,
     converge_bat_theme_cache,
@@ -22,6 +24,65 @@ from scripts.mise_darwin.bootstrap import (
 
 
 class BootstrapTests(unittest.TestCase):
+    @patch("scripts.mise_darwin.bootstrap.run")
+    def test_brew_bundle_installs_missing_packages_without_upgrading(self, run: Mock) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for name in ("common", "desktop"):
+                (root / f"Brewfile.{name}").touch()
+            run.side_effect = [Mock(returncode=0), Mock(returncode=1), Mock(returncode=0)]
+
+            with patch("scripts.mise_darwin.bootstrap.REPO_ROOT", root):
+                converge_brewfiles("desktop")
+
+        common = ["--file", str(root / "Brewfile.common"), "--no-upgrade"]
+        desktop = ["--file", str(root / "Brewfile.desktop"), "--no-upgrade"]
+        self.assertEqual(
+            run.call_args_list,
+            [
+                call(["brew", "bundle", "check", *common], quiet=True, check=False),
+                call(["brew", "bundle", "check", *desktop], quiet=True, check=False),
+                call(["brew", "bundle", "install", *desktop]),
+            ],
+        )
+
+    @patch("scripts.mise_darwin.spotlight.run")
+    def test_spotlight_disables_enabled_and_implicit_shortcuts(self, run: Mock) -> None:
+        custom_shortcut = {"parameters": [65535, 50, 1048576], "type": "standard"}
+        preferences = {
+            spotlight.KEY: {
+                "64": {"enabled": True, "value": custom_shortcut},
+                "99": {"enabled": True},
+            }
+        }
+        run.return_value = Mock(stdout=plistlib.dumps(preferences).decode("utf-8"), returncode=0)
+
+        spotlight.disable_shortcuts()
+
+        read, write, activate = run.call_args_list
+        self.assertEqual(
+            read, call([spotlight.DEFAULTS, "export", spotlight.DOMAIN, "-"], capture=True)
+        )
+        command = write.args[0]
+        self.assertEqual(
+            command[:5], [spotlight.DEFAULTS, "write", spotlight.DOMAIN, spotlight.KEY, "-dict-add"]
+        )
+        self.assertEqual(command[5::2], ["64", "65"])
+        self.assertEqual(
+            plistlib.loads(command[6].encode()), {"enabled": False, "value": custom_shortcut}
+        )
+        self.assertEqual(plistlib.loads(command[8].encode()), {"enabled": False})
+        self.assertEqual(activate, call([spotlight.ACTIVATE_SETTINGS, "-u"], capture=True, check=False))
+
+    @patch("scripts.mise_darwin.spotlight.run")
+    def test_spotlight_keeps_disabled_shortcuts(self, run: Mock) -> None:
+        preferences = {spotlight.KEY: {"64": {"enabled": False}, "65": {"enabled": False}}}
+        run.return_value = Mock(stdout=plistlib.dumps(preferences).decode("utf-8"))
+
+        spotlight.disable_shortcuts()
+
+        run.assert_called_once_with([spotlight.DEFAULTS, "export", spotlight.DOMAIN, "-"], capture=True)
+
     def _riela_fixture(self, root: Path, home: Path, checkout: Path) -> None:
         for agent, content in (("claude", "first\n"), ("codex", "first\nsecond\n")):
             manifest = root / "agent-user-scope" / agent / "riela-packages.txt"
@@ -57,15 +118,15 @@ class BootstrapTests(unittest.TestCase):
                     call(["/custom/git", "-C", checkout, "pull", "--ff-only"]),
                     call(
                         [
-                            "riela", "package", "update", "first", "--source",
-                            checkout / "packages/first", "--scope", "user", "--output", "json",
+                            "riela", "package", "update", "first", "--local-path",
+                            checkout, "--scope", "user", "--output", "json",
                         ],
                         quiet=True,
                     ),
                     call(
                         [
-                            "riela", "package", "install", "second", "--overwrite", "--source",
-                            checkout / "packages/second", "--scope", "user", "--output", "json",
+                            "riela", "package", "install", "second", "--overwrite", "--local-path",
+                            checkout, "--scope", "user", "--output", "json",
                         ],
                         quiet=True,
                     ),
