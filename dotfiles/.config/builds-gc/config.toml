@@ -1,0 +1,38 @@
+# Retention for generated output under ~/.builds. Applied daily by the
+# dev.mise.builds-gc LaunchAgent; preview with `builds-gc`.
+root = "~/.builds"
+# When entries still inside their retention period in the "runs" and "cargo"
+# stores exceed this total, delete the oldest first. Protected entries (Git
+# work, archives) do not count.
+max_total_gib = 100
+# The size limit never evicts anything changed more recently than this.
+min_idle_hours = 6
+# Entries containing any of these are always kept.
+protect = ["*.xcarchive", "*.ipa", "*.pkg", "*.dmg"]
+
+# kind = "runs": <store>/<checkout>/<entry>. Entries expire one by one. The
+# checkout directory stays because .raven links to it.
+[stores.raven]
+kind = "runs"
+idle_days = 1
+failed_days = 3 # `raven builds run` leaves run.<16 hex> only for failures
+
+[stores.odin]
+kind = "runs"
+idle_days = 1
+failed_days = 3
+
+# kind = "cargo": <store>/<xx>/<hash> build directories that Cargo recreates.
+[stores.rust-targets]
+kind = "cargo"
+idle_days = 7
+
+# kind = "checkouts": <store>/<checkout>, removed only when the checkout path
+# recorded in <checkout>.source no longer exists.
+[stores.cargo-target]
+kind = "checkouts"
+idle_days = 2
+
+[stores.swift]
+kind = "checkouts"
+idle_days = 2

@@ -8,6 +8,7 @@
 "brew:docker-compose" = "latest"
 "brew:duck" = "latest"
 "brew:herdr" = "latest"
+"brew:rclone" = "latest"
 "brew-cask:cyberduck" = "latest"
 
 # Enable Chromium Memory Saver and stop background apps when browsers close
@@ -33,6 +34,17 @@ key = "DoNotOfferNewDisksForBackup"
 scope = "system"
 value = true
 
+# Expire generated output daily. macOS runs a missed job after waking up.
+[bootstrap.macos.launchd.agents.builds-gc]
+program = "/opt/homebrew/bin/mise"
+args = ["-E", "macos-arm64", "-E", "desktop", "run", "--skip-tools", "builds:gc", "--", "--apply"]
+working_directory = "{{ config_root }}"
+start_calendar_interval = { hour = 5, minute = 0 }
+process_type = "Background"
+nice = 10
+stdout_path = "~/Library/Logs/builds-gc.log"
+stderr_path = "~/Library/Logs/builds-gc.log"
+
 [tasks."containers:setup"]
 description = "Link desktop container data to ~/.builds/containers"
 run = "python -m scripts.mise_darwin containers-setup"
@@ -40,6 +52,10 @@ run = "python -m scripts.mise_darwin containers-setup"
 [tasks."builds:setup"]
 description = "Preview or migrate a desktop data store into ~/.builds"
 run = "python -m scripts.mise_darwin builds-setup"
+
+[tasks."builds:gc"]
+description = "Preview expired output under ~/.builds, or delete it with --apply"
+run = "python scripts/mise_darwin/builds_gc.py"
 
 [tasks."tailscale:setup"]
 description = "Converge the Tailscale menu-bar app, login startup, and outbound-only policy"

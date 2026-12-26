@@ -160,6 +160,50 @@ using the SSD, preserve any new data written there, remove the `~/.builds`
 symlink, and rename the backup to `~/.builds`. Mount the SSD before using the
 moved stores.
 
+## Expiring generated output
+
+Bootstrap installs `~/.local/bin/builds-gc`, its settings in
+`~/.config/builds-gc/config.toml`, and a LaunchAgent (`dev.mise.builds-gc`)
+that deletes expired output under `~/.builds` every day at 05:00.
+
+| Store | Deleted when |
+| --- | --- |
+| `raven`, `odin` entries | unchanged for 1 day; failed `raven builds run` output after 3 days |
+| `rust-targets` | unchanged for 7 days |
+| `cargo-target`, `swift` | the checkout recorded in `<name>.source` is gone and output is unchanged for 2 days |
+
+If unexpired `raven`, `odin` and `rust-targets` entries exceed 100 GiB, the
+oldest go first, but nothing changed within 6 hours. Protected entries do not
+count toward this limit. Edit
+`dotfiles/.config/builds-gc/config.toml` to change these values.
+
+An entry is always kept while a process uses it, or when it contains
+uncommitted changes, stashes, commits that exist nowhere else, unreadable Git
+metadata, or release archives. Ignored files do not count as uncommitted, so
+keep nothing irreplaceable in ignored paths. Create worktrees outside
+`.raven` so they are not treated as disposable. If `~/.builds` is not
+mounted, nothing happens.
+
+```sh
+builds-gc                              # preview
+builds-gc --apply                      # delete now
+builds-gc --checkout PATH --apply      # finished with a checkout: clean its Raven and Odin output
+```
+
+Run the `--checkout` form before removing a worktree. The last scheduled result,
+including entries that need a look, is in `~/.local/state/builds-gc/last-report.txt`;
+errors go to `~/Library/Logs/builds-gc.log`. Apply only this feature with:
+
+```sh
+mise -E macos-arm64 -E desktop dot apply \
+  '~/.config/builds-gc/config.toml' '~/.local/bin/builds-gc'
+mise -E macos-arm64 -E desktop bootstrap macos launchd-agents apply
+```
+
+macOS may ask once to allow access to files on a removable volume when
+`~/.builds` is on an external disk. To stop the schedule, remove its
+declaration and run `mise bootstrap services remove builds-gc`.
+
 ## Spotlight and Time Machine
 
 `mise.desktop.toml` turns off Spotlight indexing on every mounted volume and
@@ -647,8 +691,8 @@ For a project that uses Mathlib, choose the `math` template in place of
 
 ## AI agent user scope and Riela
 
-The Fish command `clo` starts Claude Opus with medium effort; `cl` starts
-Claude Sonnet with high effort. Both set `CLAUDE_CODE_EFFORT_LEVEL` for the
+The Fish command `clo` starts Claude Opus 5.6 with medium effort. `cl` starts
+Claude Sonnet 5.6 with high effort. Both set `CLAUDE_CODE_EFFORT_LEVEL` for the
 launched process.
 
 Bootstrap merges `dotfiles/.codex/config.toml` into `~/.codex/config.toml`
@@ -809,6 +853,30 @@ provides `gh-token-export`, `gh-token-save-shared`, `gh-token-refresh`,
 `gh-token-reset`, and `gh-clone`. Bootstrap installs or updates Herdr's
 built-in Claude and Codex hooks
 under each agent's home configuration while preserving their other settings.
+
+Fish provides `sftp-mount` and `sftp-umount` for mounting a remote SFTP
+directory as a local filesystem through `rclone nfsmount`, which uses the macOS
+NFS client and needs neither macFUSE nor a kernel extension. Connection settings
+come from Kinko and are injected only into the rclone process with
+`kinko exec --env`:
+
+```sh
+kinko set-key SFTP_MOUNT_HOST --shared          # required
+kinko set-key SFTP_MOUNT_USER --shared          # required
+kinko set-key SFTP_MOUNT_REMOTE_PATH --shared   # optional, default remote home
+kinko set-key SFTP_MOUNT_PORT --shared          # optional, default 22
+kinko set-key SFTP_MOUNT_KEY_FILE --shared      # optional; otherwise ssh-agent
+kinko set-key SFTP_MOUNT_PASSWORD --shared      # optional password auth
+kinko set-key SFTP_MOUNT_LOCAL_PATH --shared    # optional, default ~/remote
+sftp-mount            # daemonized; -f foreground, -m mount point, -p Kinko profile
+sftp-umount
+```
+
+The server host key must already be in `~/.ssh/known_hosts`. Use a separate
+Kinko profile (`-p`) per server. Arguments after `--` go to rclone.
+`sftp-mount` disables rclone's remote modification-time updates because SFTP
+servers such as SFTPGo commonly deny `SETSTAT`, which would otherwise make every
+cached upload fail; uploaded files carry the server's write time.
 
 For tracked changes, the Fish prompt shows added line totals in green and
 deleted line totals in red next to the branch.

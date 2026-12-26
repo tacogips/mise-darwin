@@ -157,6 +157,10 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
             path_check(home / ".config/fish/functions/gh-token-save-shared.fish", kind="file"),
         ),
         (
+            "fish: SFTP mount helper",
+            path_check(home / ".config/fish/functions/sftp-mount.fish", kind="file"),
+        ),
+        (
             "Codex skill: secure GitHub Actions",
             path_check(
                 agent_paths.codex_skills / "secure-github-action/SKILL.md", kind="file"
@@ -238,6 +242,14 @@ def _checks(profile: str, home: Path) -> list[tuple[str, Check]]:
                     path_check(
                         agent_paths.cursor_skills / "peekaboo/SKILL.md", kind="file"
                     ),
+                ),
+                (
+                    "builds-gc command",
+                    path_check(home / ".local/bin/builds-gc", kind="file"),
+                ),
+                (
+                    "builds-gc LaunchAgent",
+                    path_check(home / "Library/LaunchAgents/dev.mise.builds-gc.plist", kind="file"),
                 ),
                 (
                     "AeroSpace display synchronizer",

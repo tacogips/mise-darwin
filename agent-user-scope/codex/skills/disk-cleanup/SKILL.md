@@ -56,6 +56,14 @@ of duplicate build outputs.
 - Delete complete confirmed build-output units, then report that the next build
   will regenerate them. Do not run builds or tests just to verify cleanup.
 
+## Expired output under `~/.builds`
+
+Use `builds-gc` (preview) and `builds-gc --apply` instead of deleting Raven,
+Odin, or Cargo output by hand. These stores can contain registered Git
+worktrees with work that exists nowhere else, which the command keeps. When a
+worktree is finished, run `builds-gc --checkout PATH --apply` before removing
+it. Create new worktrees outside `.raven`.
+
 ## Other development and container storage
 
 - Inspect project `.mise/cache` by child directory so compiler results,

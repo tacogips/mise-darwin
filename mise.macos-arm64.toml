@@ -87,11 +87,14 @@ run = "killall Dock Finder 2>/dev/null || true"
 "~/.local/bin/runway-api" = { mode = "symlink", source = "scripts/mise_darwin/runway_api.py" }
 "~/.codex/config.toml/model" = { merge = true }
 "~/.kiro/settings/cli.json/chat.disableTrustAllConfirmation" = { merge = true }
+"~/.config/muse/settings.json/contributor_mode_enabled" = { merge = true }
 "~/.kiro/settings/permissions.yaml" = { mode = "symlink" }
 "~/.cargo/config.toml/storage" = { merge = true }
 "~/.config/raven/config.toml/storage" = { merge = true }
+"~/.config/builds-gc/config.toml" = { mode = "symlink" }
 "~/.rayignore" = { mode = "symlink" }
 "~/.builds/.rayignore" = { mode = "copy" }
+"~/.local/bin/builds-gc" = { mode = "symlink", source = "scripts/mise_darwin/builds_gc.py" }
 "~/.config/mise/conf.d/cargo-install.toml" = { mode = "symlink" }
 "~/Library/Application Support/go/env/gopath" = { merge = true, format = "ini", template = "tera", permissions = "0600" }
 "~/.config/mise/conf.d/go-workspace.toml" = { mode = "symlink" }
