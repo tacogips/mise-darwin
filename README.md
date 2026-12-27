@@ -883,6 +883,7 @@ Kinko profile (`-p`) per server. Arguments after `--` go to rclone.
 servers such as SFTPGo commonly deny `SETSTAT`, which would otherwise make every
 cached upload fail; uploaded files carry the server's write time.
 
+The Fish prompt shows the short hostname before the current directory.
 For tracked changes, the Fish prompt shows added line totals in green and
 deleted line totals in red next to the branch.
 

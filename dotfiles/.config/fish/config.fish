@@ -94,6 +94,7 @@ set -g __fish_git_prompt_showcolorhints true
 function fish_prompt
     set -l last_status $status
     __taco_fish_bind_mode_indicator
+    printf '%s ' (prompt_hostname)
     set_color $fish_color_cwd
     echo -n (prompt_pwd)
     set_color normal
