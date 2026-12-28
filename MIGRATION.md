@@ -24,6 +24,11 @@ Source: `tacogips/nix/nixos/darwin` and its shared Home Manager modules.
 - Determinate and official legacy macOS multi-user Nix uninstall paths with APFS and symlink preflight checks
 - Standard-library Python provisioning and verification, leaving shell only at the pre-Python bootstrap boundary
 
+## Retired desktop apps
+
+The desktop profile no longer installs Claude Desktop. On an existing Mac,
+`brew uninstall --cask claude` removes the app and preserves its local data.
+
 ## Follow-up before deleting `tacogips/nix`
 
 - Run Neovim once, review the generated `lazy-lock.json`, and commit it.
