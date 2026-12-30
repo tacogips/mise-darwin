@@ -10,6 +10,15 @@ Source: `tacogips/nix/nixos/darwin` and its shared Home Manager modules.
 - Fish activation, environment variables, common aliases/functions, and Kinko shared-secret import
 - Git identity, GitHub HTTPS URL conversion, token credential helper, and Delta integration
 - Ghostty, Herdr, AeroSpace, full ANSI/Kana Karabiner mapping, LazyGit, LazyDocker, Jujutsu/Delta, and Yazi configuration
+  The US keyboard rules use the kana layer for both Apple Kana and
+  Konbu（かな）. Keep the two source IDs together in both the ANSI exclusions
+  and the kana mappings. Otherwise the ANSI rule changes the dakuten key
+  `[` to the handakuten key `]`. Konbu（ローマ字） stays on the ANSI layer.
+  In either kana source, Shift+/ sends Option+Shift+/ for ？ and Option+/
+  sends Shift+/ for ・. Plain / still types め. Konbu needs a build that
+  supports the Apple Kana Option+Shift+/ chord. Older builds can produce
+  ¿ instead. The desktop profile links the Karabiner configuration and
+  does not install Konbu.
 - Git-managed Sora sea wallpaper with desktop-wide macOS convergence
 - macOS keyboard, trackpad, Finder, Dock, Safari, and control-center defaults
 - Xcode selection and host toolchain environment
