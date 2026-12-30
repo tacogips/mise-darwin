@@ -734,6 +734,11 @@ run `mise -E macos-arm64 -E desktop bootstrap dotfiles apply '~/.config/raven/co
 Check the destination in a project with `raven builds path`. Existing local
 output stays in place until you run `raven builds migrate` with all jobs idle.
 
+The same file sets `veil.home` to `~/.builds/veil`, one Veil installation for all
+projects (about 5 GB plus its cache). Run `raven veil install` once per machine;
+`raven veil install --check` must report `ready`. `builds-gc` does not touch this
+folder. Do not set `RAVEN_VEIL_HOME` in projects, because it takes precedence.
+
 Global mise activation defaults `ODIN_BUILD_ROOT` to `~/.builds/odin` and
 respects an explicit override. Projects using the `ign-template/odin-v1`
 build wrapper put outputs in `<package>-<hash>/` under that root. The hash

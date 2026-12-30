@@ -1,2 +1,5 @@
 [build]
 build-dir = "~/.builds/raven/{workspace-name}-{workspace-path-hash}"
+
+[veil]
+home = "~/.builds/veil"

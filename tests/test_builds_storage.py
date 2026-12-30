@@ -323,6 +323,7 @@ class BuildsStorageTests(unittest.TestCase):
             if relative == ".config/raven/config.toml":
                 self.assertIn('+build-dir = "~/.builds/raven/{workspace-name}-{workspace-path-hash}"',
                               result.stdout + result.stderr)
+                self.assertIn('+home = "~/.builds/veil"', result.stdout + result.stderr)
             self.assertFalse(os.path.lexists(target))
         self.assertFalse(os.path.lexists(home / "builds"))
         self.assertFalse(os.path.lexists(home / ".builds"))
