@@ -19,6 +19,14 @@ Source: `tacogips/nix/nixos/darwin` and its shared Home Manager modules.
   supports the Apple Kana Option+Shift+/ chord. Older builds can produce
   ¿ instead. The desktop profile links the Karabiner configuration and
   does not install Konbu.
+  The shortcut uses the right Option key: Ghostty is set to
+  `macos-option-as-alt = left`, so a left Option never reaches the input
+  method there.
+- In Konbu kana, `Shift+'` sends Option+Shift+', which Konbu types as `"`.
+  Option+Shift+2 is taken by AeroSpace (`workspace 2`).
+  Shift+backquote still types ヶ.
+- In Konbu kana, `Shift+\` sends Option+Shift+[, so that Konbu can tell `|` from
+  `{`. Both still type 「.
 - Git-managed Sora sea wallpaper with desktop-wide macOS convergence
 - macOS keyboard, trackpad, Finder, Dock, Safari, and control-center defaults
 - Xcode selection and host toolchain environment

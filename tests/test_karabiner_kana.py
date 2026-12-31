@@ -47,5 +47,37 @@ class KanaLayoutTests(unittest.TestCase):
 
         self.assertEqual(layout, {"input_source_if": 5, "input_source_unless": 20})
         self.assertEqual(
-            punctuation, {"shift": ["left_option", "left_shift"], "option": ["left_shift"]}
+            punctuation, {"shift": ["right_option", "left_shift"], "option": ["left_shift"]}
         )
+
+    def test_konbu_kana_own_chords(self) -> None:
+        (profile,) = [
+            p for p in json.loads(CONFIG.read_text())["profiles"] if p.get("selected")
+        ]
+        mappings = [
+            m for rule in profile["complex_modifications"]["rules"] for m in rule["manipulators"]
+        ]
+        for trigger, output in (("quote", "quote"), ("backslash", "open_bracket")):
+            with self.subTest(trigger=trigger):
+                (index,) = [
+                    i
+                    for i, m in enumerate(mappings)
+                    if m["to"] == [{"key_code": output, "modifiers": ["right_option", "left_shift"]}]
+                ]
+                mapping = mappings[index]
+                self.assertEqual(mapping["from"]["key_code"], trigger)
+                self.assertEqual(mapping["from"]["modifiers"]["mandatory"], ["shift"])
+                (condition,) = mapping["conditions"]
+                self.assertEqual(condition["type"], "input_source_if")
+                (source,) = [s["input_source_id"] for s in condition["input_sources"]]
+                self.assertTrue(re.search(source, KONBU))
+                self.assertFalse(re.search(source, APPLE))
+                # Karabiner takes the first match: the shared Kana rule must come later.
+                for i, other in enumerate(mappings):
+                    if (
+                        i != index
+                        and other["from"].get("key_code") == trigger
+                        and other["from"].get("modifiers", {}).get("mandatory") == ["shift"]
+                        and other["conditions"][0]["type"] == "input_source_if"
+                    ):
+                        self.assertGreater(i, index)
