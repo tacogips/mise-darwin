@@ -20,6 +20,16 @@
             ]
           },
           {
+            "description": "change shift+space to tab",
+            "manipulators": [
+              {
+                "type": "basic",
+                "from": { "key_code": "spacebar", "modifiers": { "mandatory": ["shift"] } },
+                "to": [{ "key_code": "tab" }]
+              }
+            ]
+          },
+          {
             "description": "restore ANSI symbol layout outside kana mode",
             "manipulators": [
               {

@@ -652,8 +652,9 @@ use the macOS default application.
 Yazi Git plugins are pinned in `package.toml`, and their pinned contents are
 checked into the managed dotfiles. Sora colors are shared by Neovim, Ghostty,
 Herdr, LazyGit, Yazi, bat/Delta, fzf, and eza. The Karabiner config
-includes the migrated ANSI/Kana symbol mappings. Desktop bootstrap applies the
-Git-managed Sora sea image to every macOS desktop.
+includes the migrated ANSI/Kana symbol mappings and maps Shift+Space to Tab
+across input sources. Desktop bootstrap applies the Git-managed Sora sea image
+to every macOS desktop.
 
 Ghostty disables desktop notifications from terminal programs (OSC 9 and
 777). Background sessions can still show status in Herdr without posting
